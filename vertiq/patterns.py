@@ -102,7 +102,7 @@ def features(ds: Dataset, item_groups: dict[str, str] | None = None, min_n: int 
                     raw[i].add((f"entity:{k}", f"{k} = {v}"))
         if len(weekdays) > 1:
             raw[i].add(("weekday", e.at.strftime("%A")))
-        if timed:
+        if timed and (e.at.hour or e.at.minute or e.at.second):   # a date-only record has no part of the day
             raw[i].add(("part_of_day", _part_of_day(e.at.hour)))
         if use_items:
             for name, _q in (e.items or ()):
@@ -137,47 +137,80 @@ def find(ds: Dataset, *, item_groups: dict[str, str] | None = None, noun: str = 
     keys = [(f["source"], f["label"]) for f in feats]
     values = [float(e.value or 0) for e in events]
     use_value = any(values)
-    overall = statistics.mean(values) if use_value else 0.0
+    # amounts are compared among the record types that carry one: a check-in file with no amount is not a ₹0 visit
+    valued = {e.type for e, v in zip(events, values) if v}
+    in_value = [e.type in valued for e in events]
+    overall = statistics.mean(v for v, ok in zip(values, in_value) if ok) if use_value else 0.0
     # each feature as the indices of the records that have it, and as a bitset, so every comparison is a count
     rows: dict[tuple, list[int]] = {k: [] for k in keys}
     for i, s in enumerate(has):
         for k in s:
             rows[k].append(i)
     bits = {k: _bitset(ix, n) for k, ix in rows.items()}
+    # every comparison is among the records where its features are recorded at all: a bill with no payment mode
+    # written, no items or no time of day is neither in nor out of "paid by card", "includes a drink" or "in the evening"
+    def known(src: str) -> list[int]:
+        if src.startswith("attr:"):
+            k = src[5:]
+            return [i for i, e in enumerate(events) if str((e.attrs or {}).get(k) or "").strip() not in ("", "-")]
+        if src.startswith("item:"):
+            return [i for i, e in enumerate(events) if e.items]
+        if src == "part_of_day":
+            return [i for i, e in enumerate(events) if e.at.hour or e.at.minute or e.at.second]
+        return list(range(n))
+    known_ix = {src: known(src) for src in {k[0] for k in keys}}
+    recorded = {src: _bitset(ix, n) for src, ix in known_ix.items()}
     tests = []
     if use_value:
         shifted = [v - overall for v in values]       # sums of squares around the mean keep the variance exact enough
-        tot, tot2 = sum(shifted), sum(v * v for v in shifted)
+        base: dict[str, tuple] = {}                    # per source: records with a value where it is recorded
+        for src, ix_known in known_ix.items():
+            idx = [i for i in ix_known if in_value[i]]
+            base[src] = (len(idx), sum(shifted[i] for i in idx), sum(shifted[i] * shifted[i] for i in idx))
         for k in keys:
-            ix = rows[k]
+            nv, tot, tot2 = base[k[0]]
+            ix = [i for i in rows[k] if in_value[i]]
+            if len(ix) < min_n or nv - len(ix) < min_n:
+                continue
             s1 = sum(shifted[i] for i in ix)
             s2 = sum(shifted[i] * shifted[i] for i in ix)
-            a, b = (len(ix), s1, s2), (n - len(ix), tot - s1, tot2 - s2)
+            a, b = (len(ix), s1, s2), (nv - len(ix), tot - s1, tot2 - s2)
             ma, mb = s1 / a[0] + overall, (tot - s1) / b[0] + overall
             tests.append({"kind": "value", "feature": k[1], "n_with": a[0], "n_without": b[0],
                           "with": ma, "without": mb, "p": _mean_p_sums(a, b),
                           "big": abs(ma - mb) >= min_value_gap * abs(overall)})
-    # an attribute recorded on one event type only (a failure code exists only on failures) says nothing new
-    # about the type: comparing the two would report how the data was exported, not a pattern
-    types_of: dict[str, set] = defaultdict(set)
-    for e in events:
-        for k, v in (e.attrs or {}).items():
-            if v not in (None, "", "-"):
-                types_of[f"attr:{k}"].add(e.type)
-    one_type = {src for src, ts in types_of.items() if len(ts) == 1 and len({e.type for e in events}) > 1}
+    # with several event types, two features are compared among the types both occur on: a QR channel exists only
+    # on check-ins and line items only on bills, so "store bills include drinks" is weighed against other bills, not
+    # against check-ins with no items, and a failure code says nothing about failures being failures
+    types_of: dict[tuple, set] = defaultdict(set)
+    type_bits: dict[str, int] = {}
+    if len({e.type for e in events}) > 1:
+        for e, s in zip(events, has):
+            for k in s:
+                types_of[k].add(e.type)
+        type_bits = {t: _bitset([i for i, e in enumerate(events) if e.type == t], n) for t in {e.type for e in events}}
     for i, ka in enumerate(keys):
         for kb in keys[i + 1:]:
             if ka[0] == kb[0]:
                 continue                      # levels of one attribute exclude each other by construction
-            if {ka[0], kb[0]} & one_type and "type" in (ka[0], kb[0]):
-                continue
             if ka[0].startswith("item:") and kb[0].startswith("item:"):
                 continue                      # items bought together: vertiq.affinity, with its own thresholds
+            pop = recorded[ka[0]] & recorded[kb[0]]
+            if type_bits:
+                shared = types_of[ka] & types_of[kb]
+                if not shared:
+                    continue
+                in_types = 0
+                for t in shared:
+                    in_types |= type_bits[t]
+                pop &= in_types
             # context (weekday, part of day, group) is the condition; otherwise the first feature is
             cond, out = (kb, ka) if kb[0] in ("weekday", "part_of_day", "group") and ka[0] not in ("weekday", "part_of_day", "group") else (ka, kb)
-            nw, no = len(rows[cond]), n - len(rows[cond])
-            hw = (bits[cond] & bits[out]).bit_count()
-            ho = len(rows[out]) - hw
+            c, o = bits[cond] & pop, bits[out] & pop
+            nw = c.bit_count()
+            no = pop.bit_count() - nw
+            hw = (c & o).bit_count()
+            ho = o.bit_count() - hw
             if nw < min_n or no < min_n or not (hw or ho):
                 continue
             r1, r0 = hw / nw, ho / no
@@ -201,7 +234,7 @@ def find(ds: Dataset, *, item_groups: dict[str, str] | None = None, noun: str = 
             "found": found[:limit], "not_clear": len(tests) - len(found)}
 
 
-_TRUE, _FALSE = {"true", "yes", "y", "1"}, {"false", "no", "n", "0"}
+_TRUE, _FALSE = {"true", "yes", "y", "1", "t"}, {"false", "no", "n", "0", "f"}    # t, f: as Postgres exports them
 
 
 def _truthy(v: str) -> bool:

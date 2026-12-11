@@ -95,7 +95,9 @@ def _first_visit_drivers(hist, ref, window: int, first_items: dict, cur: str = "
         lo, hi = amounts[len(amounts) // 3], amounts[2 * len(amounts) // 3]
         band = {cid: ("small" if vs[0].amount <= lo else "large" if vs[0].amount > hi else "middle")
                 for cid, vs in ready.items() if vs[0].amount > 0}
-        out += _compare("first_bill", _tally(band, back), total, lambda v, r, o, n: {
+        # "the rest" of a band is the other bands: a first visit with no amount (a check-in) is in no band
+        banded = (sum(back[cid] for cid in band), len(band))
+        out += _compare("first_bill", _tally(band, back), banded, lambda v, r, o, n: {
             "kind": "pattern",
             "title": f"A {v} first bill means {'more' if r > o else 'fewer'} return visits",
             "detail": (f"{_pct(r)} of people with a {v} first bill (" + (f"{cur}{lo:,.0f} or less" if v == "small" else

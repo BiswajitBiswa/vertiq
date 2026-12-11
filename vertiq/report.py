@@ -24,16 +24,21 @@ gate's confidence corrected for the number tried, and search the inputs vertiq.m
 ("tune": false to skip). A column listing each record's items in one cell is read as line items when no items
 table is given ("item_text": false to skip).
 
+"## When" describes busy and quiet hours and days, each group's usual time (new, regular, top spenders, slipping,
+lost), the gap between visits and when to send a message (vertiq.timing). "timing": {"visit_hours": 3,
+"first_timer_days": 30, "at_risk_days": 30, "lost_days": 60, "top_share": 0.2, "group_names": {"top": "VIP"},
+"visits_column": "visits"} sets a business's own windows and names; "timing": false leaves the section out.
+
 "scores": "scores.csv" writes every entity's prediction from each promoted model to that file, with the reasons
 that raise or lower it, and lists the highest in the report.
 
 Consent: with "trainable" naming a column of the entity table, only entities whose value there is true (true, 1,
-yes) are used to train or test models; an entity missing from the table is not. "train": false keeps every entity
+yes, t) are used to train or test models; an entity missing from the table is not. "train": false keeps every entity
 out of training. Counts, the summary and patterns still use every record: they describe, they do not learn.
 
 CSV is read with the standard library; .xlsx needs openpyxl (pip install openpyxl). Every mapping is checked
 against the rows by vertiq.mapping.repair before use, and every section below comes from a Vertiq module:
-summary and narrate (what happened), patterns (tested patterns), affinity (items bought together) and the
+summary and narrate (what happened), timing (when), patterns (tested patterns), affinity (items bought together) and the
 tasks behind the evaluation gate (predictions, or why there are none yet).
 """
 from __future__ import annotations
@@ -42,9 +47,10 @@ import argparse
 import csv
 import json
 from collections import Counter
+from dataclasses import replace
 from pathlib import Path
 
-from . import affinity, harness, narrate, patterns, summary
+from . import affinity, harness, narrate, patterns, summary, timing
 from .mapping import Mapping, apply, attach_items, repair
 from .tasks import predict_event, predict_value
 
@@ -246,7 +252,14 @@ def run(config: dict, base: Path = Path("."), collect: dict | None = None) -> st
     span = max(1, (max(e.at for e in ds.events).date() - min(e.at for e in ds.events).date()).days + 1)
     days = config.get("summary_days") or max(1, span // 2)
     out += ["", "## What happened", "", narrate.summary(summary.summarise(ds, days=days), entities=config.get("entities", "entities"))]
-    pat = patterns.find(ds, item_groups=groups or None, noun=noun, currency=cur)
+    if config.get("timing", True) is not False:
+        tm = timing.analyse(ds, config.get("timing") if isinstance(config.get("timing"), dict) else None)
+        collect["timing"] = tm
+        out += ["", "## When", ""] + timing.describe(tm, noun=noun, entities=config.get("entities", "entities"), currency=cur)
+    tcol = (config.get("timing") or {}).get("visits_column") if isinstance(config.get("timing"), dict) else None
+    pat_ds = ds if not tcol else type(ds)([replace(e, attrs={k: v for k, v in (e.attrs or {}).items() if k != tcol})
+                                           for e in ds.entities], ds.events, ds.actions)   # a count describes, never a label
+    pat = patterns.find(pat_ds, item_groups=groups or None, noun=noun, currency=cur)
     collect["patterns"] = {k: pat.get(k) for k in ("status", "features", "tested")} | {"found": [f["text"] for f in pat.get("found", [])]}
     out += ["", "## Patterns", ""]
     if pat["status"] == "learning":
@@ -367,7 +380,7 @@ def trainable(config: dict, ds) -> tuple[set | None, str]:
     col = (config.get("entity_table") or {}).get("trainable")
     if not col:
         return None, ""
-    yes = {e.id for e in ds.entities if str((e.attrs or {}).get(col, "")).strip().lower() in ("true", "1", "yes", "y")}
+    yes = {e.id for e in ds.entities if str((e.attrs or {}).get(col, "")).strip().lower() in ("true", "1", "yes", "y", "t")}
     return yes, f"column {col!r} of the entity table"
 
 

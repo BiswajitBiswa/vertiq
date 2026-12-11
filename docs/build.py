@@ -140,6 +140,7 @@ CAPABILITIES = [
     ("Planning under a budget", "Who should receive which action, given each action's measured effect, its cost and the value of the outcome, within a budget.", "plan"),
     ("Checks on proposed actions", "Allow, hold or block an action proposed by an agent or a person, from the measured effect of that action and rule flags; unmeasured actions are held for a person.", "guard"),
     ("Why a number changed", "Splits a change between two periods into groups whose own rate moved and groups whose share moved, with false-discovery control.", "diagnose"),
+    ("When things happen", "Busy and quiet hours and days (each kind of record averaged over the days it covers, so a missing upload is not a quiet day), each group's usual time (new, regular, top spenders, slipping, lost, by the business's own windows), the gap between visits and when to send a message.", "timing"),
     ("What happened", "The last period against the one before: counts, values, active, new and quiet entities and the groups that moved, as figures and sentences.", "summary · narrate"),
     ("Automatic tuning", "Proposes candidate features from a fixed menu (counts, recency and shares by event type and attribute value), tries them and learner settings one change at a time, keeps those that improve validation folds of training entities consistently, and lets the gate decide on held-out entities.", "autotune · menu"),
     ("Rule-based checks", "Repeat events, overdue tasks, consumption above specification and incomplete records.", "rules"),

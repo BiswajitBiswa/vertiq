@@ -234,3 +234,41 @@ def test_uplift_on_any_action_finds_who_it_helps():
     assert u_old < u_new - 0.05                                     # older machines benefit more (larger reduction)
     first = task.rank(olds[:5] + news[:5], reduce=True)[0]["entity"]
     assert first in olds
+
+
+def test_the_business_rule_can_be_the_baseline_to_beat():
+    """A perfect rule passed as the baseline leaves nothing to win; a useless one is beaten; the default is unchanged."""
+    ds = _plant_data()
+    default = predict_event(ds, target="breakdown", window_days=30).report()["metrics"]["baseline_auc"]
+
+    def useless(entity, before, cut):
+        return 0.5
+
+    def oracle(entity, before, cut):                 # peeks at the answer: only a test may do this
+        return float(any(e.entity == entity and e.type == "breakdown" and cut <= e.at < cut + timedelta(days=30)
+                         for e in ds.events))
+    weak = predict_event(ds, target="breakdown", window_days=30, baseline=useless).report()["metrics"]
+    perfect = predict_event(ds, target="breakdown", window_days=30, baseline=oracle)
+    assert weak["baseline_auc"] == 0.5 and perfect.report()["metrics"]["baseline_auc"] == 1.0
+    assert perfect.status != "trained"
+    assert predict_event(ds, target="breakdown", window_days=30).report()["metrics"]["baseline_auc"] == default
+
+
+def test_entities_outside_training_are_scored_but_never_shape_the_model():
+    """Consent: only `train_entities` are fitted, tested and counted in cohort statistics. Rewriting every other
+    entity's history leaves the model exactly as it was, and those entities still get a score."""
+    ds = _plant_data()
+    train = {f"M{i}" for i in range(0, 240, 2)}
+    t1 = predict_event(ds, target="breakdown", window_days=30, survival=True, train_entities=train)
+    rnd = random.Random(5)
+    noisy = Dataset(ds.entities, [e for e in ds.events if e.entity in train] +
+                    [Event(f"M{i}", NOW - timedelta(days=rnd.randint(1, 700)), "breakdown", 9999.0)
+                     for i in range(1, 240, 2) for _ in range(30)])
+    t2 = predict_event(noisy, target="breakdown", window_days=30, survival=True, train_entities=train)
+    m1, m2 = t1.report()["metrics"], t2.report()["metrics"]
+    assert m1["auc"] == m2["auc"] and m1["baseline_auc"] == m2["baseline_auc"]
+    assert m1["entities_held_out"] < len(train)
+    if t1.status == "trained":
+        assert t1.score("M1") is not None and 0 <= t1.score("M1")["chance"] <= 1
+    v = predict_value(ds, target="breakdown", window_days=90, train_entities=train)
+    assert v.report()["status"] in ("trained", "kept", "learning")

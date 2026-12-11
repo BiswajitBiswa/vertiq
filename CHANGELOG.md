@@ -2,8 +2,25 @@
 
 All notable changes are recorded here. Versions follow semantic versioning; before 1.0 the API may change between minor versions.
 
-## Unreleased
+## 0.2.5 (2026-12-09)
 
+- `predict_event(..., baseline=fn)`: the rule in use, as a function (entity id, its events before the cutoff,
+  cutoff) -> score, is the baseline the model must beat, instead of the default recency rule.
+- `predict_event` and `predict_value` take `train_entities`: only those entities are fitted and tested, and only
+  their records make the cohort statistics (cadence, survival curve, cutoffs); every entity can still be scored.
+  Changing any other entity's records leaves the model exactly as it was.
+- `experiments.chance_better(x_a, n_a, x_b, n_b)`: the exact chance that rate B beats rate A under flat priors.
+- Fixed: the first-bill-size insight compared each band with everyone, including first visits with no amount (a
+  check-in), so every band could read "means more return visits" at once. Bands are now compared with each other.
+- `affinity.analyse(..., min_buyers=5)`: repeat buyers an item needs before its refill cycle is given.
+- Reports have a "When" section (`vertiq.timing`): busy and quiet hours and days, each group's usual time (new,
+  regular, top spenders, slipping, lost, by the business's own windows, with names it chooses), the gap between visits
+  and when to send a message. A record at exactly midnight counts as a date without a time; each kind of record is
+  averaged over the days it covers.
+- Patterns compare two features only where both are recorded and on the record types both occur on: with a bills file
+  and a check-ins file, check-ins are no longer "₹0 visits", and bills with no payment mode written are neither in nor
+  out of "paid by card". A record without a time of day has no part of the day.
+- Yes/no columns written `t`/`f` (as Postgres exports them) are read as yes and no, including the consent column.
 - Vertiq LM: prompt v3 shows three values per text column by default (`--text-values`, `--repeats` for the variants
   tried). Two more rounds on it did not ship: the best model maps 40% of messy tables exactly against the current
   model's 31% and gets 90% of roles right on the real exports against 83%, but 43% of production-like tables against

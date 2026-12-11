@@ -14,14 +14,69 @@
 
 In the last 263 days: 60,806 collision events against 61,030 in the 263 days before (-0%, within normal variation), total value 34,651 (-2%). 23,098 places were active (20,194 seen for the first time in this data); 19,915 active before were not.
 
+## When
+
+119,461 of 121,970 collisions have a time of day.
+- Busiest: 16:00–18:00, with 13% of visits.
+- Most value: 16:00–18:00, with 13% of the value.
+- Quietest hour while open (00:00–00:00): 03:00, with 2060 collisions in the period.
+- To reach places before they usually come in, send around 15:00.
+
+| Hour | Visits | Collision | Value |
+|---|---|---|---|
+| 00:00 | 3097 | 3250 | 2,030 |
+| 01:00 | 2614 | 2715 | 1,501 |
+| 02:00 | 2203 | 2297 | 1,171 |
+| 03:00 | 1987 | 2060 | 957 |
+| 04:00 | 2234 | 2305 | 1,125 |
+| 05:00 | 2406 | 2496 | 1,251 |
+| 06:00 | 3165 | 3263 | 1,793 |
+| 07:00 | 4607 | 4735 | 2,603 |
+| 08:00 | 6221 | 6419 | 3,355 |
+| 09:00 | 5489 | 5691 | 3,003 |
+| 10:00 | 5188 | 5379 | 2,690 |
+| 11:00 | 5371 | 5556 | 2,896 |
+| 12:00 | 5824 | 6001 | 3,227 |
+| 13:00 | 6000 | 6176 | 3,568 |
+| 14:00 | 6785 | 7007 | 4,081 |
+| 15:00 | 7078 | 7349 | 4,424 |
+| 16:00 | 7271 | 7567 | 4,415 |
+| 17:00 | 7198 | 7502 | 4,519 |
+| 18:00 | 6575 | 6887 | 4,222 |
+| 19:00 | 5765 | 6023 | 4,001 |
+| 20:00 | 5184 | 5391 | 3,424 |
+| 21:00 | 4810 | 5011 | 3,313 |
+| 22:00 | 4255 | 4451 | 2,818 |
+| 23:00 | 3763 | 3930 | 2,457 |
+
+By day of the week, per day each kind of record covers:
+
+| Day | Collision per day |
+|---|---|
+| Monday | 223.6 (75 days) |
+| Tuesday | 228.4 (75 days) |
+| Wednesday | 225.0 (76 days) |
+| Thursday | 232.3 (76 days) |
+| Friday | 247.6 (75 days) |
+| Saturday | 222.9 (75 days) |
+| Sunday | 206.9 (75 days) |
+
+Places by group, when they usually come:
+
+- New: 121 places, usually 15:00–17:00 (17% of their timed visits); most often on Wednesday and Tuesday; average spend 1; send around 14:00.
+- Regular: 1,187 places, usually 16:00–18:00 (13% of their timed visits); most often on Friday and Thursday; average spend 7; send around 15:00.
+- Top spenders: 670 places, usually 15:00–17:00 (12% of their timed visits); most often on Friday and Thursday; average spend 64; send around 14:00.
+- Slipping: 511 places, usually 16:00–18:00 (13% of their timed visits); most often on Friday and Thursday; average spend 5; send around 15:00.
+- Lost: 2,479 places, usually 16:00–18:00 (13% of their timed visits); most often on Thursday and Friday; average spend 1; send around 15:00.
+
+Between visits: a median of 4.6 days, and 59% of returns within 7 days (74,118 returns by 3,356 places). Most records cover 527 days, so longer gaps are under-counted.
+
 ## Patterns
 
-15 features found in the data; 86 comparisons tested; 5 hold after false-discovery control at 10% and are large enough to matter.
-- Collisions where borough is MANHATTAN average 0, against 1 for the rest (18528 vs 103442 collisions; p < 0.001).
-- Collisions before noon average 1, against 1 for the rest (48675 vs 73295 collisions; p < 0.001).
-- Collisions in the evening average 1, against 1 for the rest (39195 vs 82775 collisions; p < 0.001).
-- Collisions where borough is QUEENS average 1, against 1 for the rest (25020 vs 96950 collisions; p < 0.001).
-- Collisions where borough is STATEN ISLAND average 0, against 1 for the rest (3906 vs 118064 collisions; p < 0.001).
+15 features found in the data; 86 comparisons tested; 3 hold after false-discovery control at 10% and are large enough to matter.
+- Collisions before noon average 1, against 1 for the rest (46166 vs 73295 collisions; p < 0.001).
+- Collisions in the evening average 1, against 1 for the rest (39195 vs 80266 collisions; p < 0.001).
+- Collisions where borough is MANHATTAN average 0, against 1 for the rest (18528 vs 77718 collisions; p < 0.001).
 
 ## Predictions
 

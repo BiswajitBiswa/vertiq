@@ -14,17 +14,37 @@
 
 In the last 1427 days: 37,475 Pass events against 24,793 in the 1427 days before (+51%, a clear change). 9,072 Pass w/ Conditions events against 17,361 in the 1427 days before (-48%, a clear change). 13,407 Fail events against 12,852 in the 1427 days before (+4%, a clear change). 19,231 establishments were active (7,555 seen for the first time in this data); 8,032 active before were not.
 
+## When
+
+Only 0 inspections have a time of day (30 needed), so hours are not described.
+
+By day of the week, per day each kind of record covers:
+
+| Day | Business not located per day | Fail per day | No entry per day | Not ready per day | Out of business per day | Pass per day | Pass w/ conditions per day |
+|---|---|---|---|---|---|---|---|
+| Monday | 1.0 (5 days) | 14.0 (332 days) | 5.5 (327 days) | 2.0 (243 days) | 5.3 (327 days) | 31.3 (339 days) | 13.4 (338 days) |
+| Tuesday | 1.0 (7 days) | 15.3 (395 days) | 5.0 (382 days) | 2.5 (324 days) | 5.8 (392 days) | 35.1 (399 days) | 15.3 (397 days) |
+| Wednesday | 1.0 (5 days) | 13.7 (393 days) | 4.7 (377 days) | 2.1 (301 days) | 5.3 (392 days) | 33.2 (394 days) | 13.5 (394 days) |
+| Thursday | 1.0 (7 days) | 14.4 (390 days) | 4.7 (372 days) | 2.4 (307 days) | 5.5 (383 days) | 33.6 (392 days) | 14.2 (391 days) |
+| Friday | 1.0 (6 days) | 11.8 (391 days) | 4.2 (364 days) | 1.8 (283 days) | 5.1 (381 days) | 29.0 (394 days) | 12.9 (387 days) |
+| Saturday | no data | 1.0 (5 days) | 1.0 (2 days) | no data | no data | 2.0 (2 days) | 5.0 (3 days) |
+| Sunday | no data | no data | no data | no data | 1.0 (1 day) | no data | 1.0 (2 days) |
+
+Establishments by group, when they usually come:
+
+- New: 145 establishments, too few timed visits to say when; most often on Tuesday and Thursday; average spend 0.
+- Regular: 1,056 establishments, too few timed visits to say when; most often on Wednesday and Thursday; average spend 0.
+- Top spenders: none.
+- Slipping: 1,187 establishments, too few timed visits to say when; most often on Thursday and Wednesday; average spend 0.
+- Lost: 24,526 establishments, too few timed visits to say when; most often on Tuesday and Thursday; average spend 0.
+
+Between visits: a median of 231.0 days, and 17% of returns within 7 days (108,778 returns by 20,521 establishments). Most records cover 2855 days, so longer gaps are under-counted.
+
 ## Patterns
 
-17 features found in the data; 94 comparisons tested; 8 hold after false-discovery control at 10% and are large enough to matter.
-- 70% of inspections where risk is All have type Not Ready, against 2% of the rest (70 vs 136964 inspections; p < 0.001).
-- 81% of inspections on Saturday have risk Risk 2 (Medium), against 15% of the rest (26 vs 137008 inspections; p < 0.001).
-- 12% of inspections on Saturday have risk Risk 1 (High), against 79% of the rest (26 vs 137008 inspections; p < 0.001).
-- 1% of inspections where risk is All have type Pass, against 45% of the rest (70 vs 136964 inspections; p < 0.001).
-- 58% of inspections on Saturday have type Pass w/ Conditions, against 19% of the rest (26 vs 137008 inspections; p < 0.001).
-- 0% of inspections where risk is All have type Pass w/ Conditions, against 19% of the rest (70 vs 136964 inspections; p < 0.001).
-- 0% of inspections where risk is All have type Fail, against 19% of the rest (70 vs 136964 inspections; p < 0.001).
-- 15% of inspections on Saturday have type Pass, against 45% of the rest (26 vs 137008 inspections; p = 0.002).
+17 features found in the data; 77 comparisons tested; 2 hold after false-discovery control at 10% and are large enough to matter.
+- 81% of inspections on Saturday have risk Risk 2 (Medium), against 14% of the rest (26 vs 123680 inspections; p < 0.001).
+- 12% of inspections on Saturday have risk Risk 1 (High), against 81% of the rest (26 vs 123680 inspections; p < 0.001).
 
 ## Predictions
 

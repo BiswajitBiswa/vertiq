@@ -31,8 +31,9 @@ def clean_item(name) -> str:
     return "" if n.lower() in ("", "item") else n
 
 
-def analyse(lines, min_pair: int = MIN_PAIR) -> dict:
-    """Everything affinity knows from [(customer id, bill id, when, item name)]."""
+def analyse(lines, min_pair: int = MIN_PAIR, min_buyers: int = 5) -> dict:
+    """Everything affinity knows from [(customer id, bill id, when, item name)]. `min_buyers`: repeat buyers an
+    item needs before its refill cycle is given (fewer suits a small shop, at the cost of noisier cycles)."""
     bills: dict[str, set] = defaultdict(set)
     owner: dict[str, str] = {}
     bought: dict[str, dict[str, list]] = defaultdict(lambda: defaultdict(list))   # cid -> item -> [dates]
@@ -63,7 +64,7 @@ def analyse(lines, min_pair: int = MIN_PAIR) -> dict:
     lifts, cross = _cross_sell(pair_cust, item_cust, n_cust, bought, max(min_pair, math.ceil(n_cust / 1000)))
     result["cross_sell"], result["_lifts"] = cross, lifts
     result["_bought"] = {cid: {i: max(ds) for i, ds in items.items()} for cid, items in bought.items()}
-    result["refills"], result["_cycles"] = _refills(bought)
+    result["refills"], result["_cycles"] = _refills(bought, min_buyers)
     return result
 
 
@@ -100,9 +101,9 @@ def _cross_sell(pair_cust: Counter, item_cust: Counter, n: int, bought: dict, mi
     return {k: dict(v) for k, v in lifts.items()}, pairs[:10]
 
 
-def _refills(bought: dict):
+def _refills(bought: dict, min_buyers: int = 5):
     """Items people buy again on a steady cycle: each repeat buyer's median gap, then the median
-    across buyers. Needs 5 repeat buyers. Returns (summary, {item: cycle days})."""
+    across buyers. Needs `min_buyers` repeat buyers (5 by default). Returns (summary, {item: cycle days})."""
     gaps_by_item: dict[str, list] = defaultdict(list)
     for items in bought.values():
         for item, dates in items.items():
@@ -110,7 +111,7 @@ def _refills(bought: dict):
             gaps = [(days[i] - days[i - 1]).days for i in range(1, len(days))]
             if gaps:
                 gaps_by_item[item].append(median(gaps))
-    cycles = {i: float(median(g)) for i, g in gaps_by_item.items() if len(g) >= 5 and median(g) >= 3}
+    cycles = {i: float(median(g)) for i, g in gaps_by_item.items() if len(g) >= min_buyers and median(g) >= 3}
     summary = sorted(({"item": i, "cycle_days": round(c), "repeat_buyers": len(gaps_by_item[i])}
                       for i, c in cycles.items()), key=lambda r: -r["repeat_buyers"])
     return summary[:10], cycles

@@ -32,13 +32,17 @@ class _Builder:
     """Turns a dataset into feature rows at a cutoff: generic features + per-type counts + plugins."""
 
     def __init__(self, ds: Dataset, target: str, history: set | None, pack: str | None, use_survival: bool = False,
-                 cache: dict | None = None):
+                 cache: dict | None = None, train: set | None = None):
         self.ds, self.target, self.history, self.pack = ds, target, history, pack
+        self.train = set(train) if train is not None else None
         # rows without plugin features and cohort cadences, shared by tasks built on the same dataset
         # (vertiq.autotune's trials); plugin features are added fresh to a copy every time
         self.cache = cache
         self.use_survival, self.window, self._km = use_survival, 30, {}
         self.by = ds.by_entity()
+        # cohort statistics (the business's cadence, survival curve and size) come from entities that may train:
+        # an entity outside `train` is scored, but its records never shape the model or the inputs it learns from
+        self.cohort = self.by if self.train is None else {k: v for k, v in self.by.items() if k in self.train}
         self.groups = ds.groups()
         self.ents = {e.id: e for e in ds.entities}
         self.types = [t for t, _n in Counter(e.type for e in ds.events).most_common(TOP_TYPES)]
@@ -71,7 +75,7 @@ class _Builder:
 
     def _key(self, *rest) -> tuple:
         return (self.target, frozenset(self.history) if self.history is not None else None, self.use_survival,
-                self.window) + rest
+                self.window, frozenset(self.train) if self.train is not None else None) + rest
 
     def row(self, eid: str, cut: datetime, cadence: float) -> dict | None:
         if self.cache is None:
@@ -93,7 +97,7 @@ class _Builder:
     def _row(self, eid: str, cut: datetime, cadence: float, plugins_too: bool = True) -> dict | None:
         before = [e for e in self.by.get(eid, []) if e.at < cut]
         h = [e for e in before if self.history is None or e.type in self.history]
-        f = snapshot(_visits(h), cut, cadence, self.groups.get(eid, ""), len(self.by)) if h else None
+        f = snapshot(_visits(h), cut, cadence, self.groups.get(eid, ""), len(self.cohort)) if h else None
         if f is None:
             return None
         tgt = [e for e in before if e.type == self.target]
@@ -114,7 +118,7 @@ class _Builder:
         curve at this cutoff, rescaled by the entity's own rhythm (vertiq.survival)."""
         typ = self.target if self.target else None
         if cut not in self._km:
-            d, o = survival.gaps(self.by, cut, typ)
+            d, o = survival.gaps(self.cohort, cut, typ)
             obs = sorted(x for x, ok in zip(d, o) if ok and x > 0)
             self._km[cut] = (survival.kaplan_meier(d, o), obs[len(obs) // 2] if obs else float(self.window))
         curve, cohort = self._km[cut]
@@ -128,15 +132,18 @@ class _Builder:
         key = self._key("cadence", cut, window)
         if self.cache is not None and key in self.cache:
             return self.cache[key]
-        hist = {eid: _visits(self.hist(eid, cut)) for eid in self.by}
+        hist = {eid: _visits(self.hist(eid, cut)) for eid in self.cohort}
         c = cohort_cadence(hist, cut, float(window))
         if self.cache is not None:
             self.cache[key] = c
         return c
 
     def cutoffs(self, window: int, n: int) -> list[datetime]:
-        ref = self.ds.reference_now()
-        first = min(e.at for e in self.ds.events)
+        evs = [e for v in self.cohort.values() for e in v]          # placed by the training entities' own records
+        if not evs:
+            return []
+        ref = Dataset([], evs).reference_now() if self.train is not None else self.ds.reference_now()
+        first = min(e.at for e in evs)
         out = []
         for k in range(1, n + 1):
             cut = ref - timedelta(days=window * k)
@@ -221,16 +228,20 @@ class Task:
 def predict_event(ds: Dataset, *, target: str, window_days: int, history: set | None = None, pack: str | None = None,
                   learner: str = "logistic", cutoffs: int = 4, previous=None, min_gain: float = 0.0,
                   confidence: float | None = harness.CONFIDENCE, survival: bool = False, evidence: dict | None = None,
-                  holdout=None, diagnostics: bool = True, row_cache: dict | None = None) -> Task:
+                  holdout=None, diagnostics: bool = True, row_cache: dict | None = None, baseline=None,
+                  train_entities: set | None = None) -> Task:
     """Will an event of type `target` happen to each entity within `window_days`? `min_gain`: the AUC margin a
     candidate must win by over the baseline and `previous` (see harness.evaluate). `survival` adds the
-    time-to-event feature "km_within" (vertiq.survival); the gate decides whether it helps."""
-    b = _Builder(ds, target, history, pack, use_survival=survival, cache=row_cache)
+    time-to-event feature "km_within" (vertiq.survival); the gate decides whether it helps. `baseline`: the rule
+    in use, as a function (entity id, its events before the cutoff, cutoff) -> score, higher = likelier; the
+    model must beat it instead of the default recency rule. `train_entities`: only these entities' rows are fitted and
+    tested (consent), and only their records make the cohort statistics; Task.score still scores any entity."""
+    b = _Builder(ds, target, history, pack, use_survival=survival, cache=row_cache, train=train_entities)
     b.window = window_days
     rows, y, keys, groups, base, segs = [], [], [], [], [], []
     for cut in b.cutoffs(window_days, cutoffs):
         cad = b.cadence(cut, window_days)
-        for eid, evs in b.by.items():
+        for eid, evs in b.cohort.items():
             f = b.row(eid, cut, cad)
             if f is None:
                 continue
@@ -238,7 +249,7 @@ def predict_event(ds: Dataset, *, target: str, window_days: int, history: set | 
             y.append(1 if any(e.type == target and cut <= e.at < cut + timedelta(days=window_days) for e in evs) else 0)
             keys.append(eid)
             groups.append(b.groups.get(eid, ""))
-            base.append(_baseline_event(f, window_days))
+            base.append(baseline(eid, [e for e in evs if e.at < cut], cut) if baseline else _baseline_event(f, window_days))
             segs.append(b.segments(eid, f))
     res = harness.evaluate(rows, y, keys, groups, base, plugins.learner(learner, "classify"), kind="classify", previous=previous,
                            min_gain=min_gain, confidence=confidence, evidence=evidence, holdout=holdout, segments=segs,
@@ -249,16 +260,17 @@ def predict_event(ds: Dataset, *, target: str, window_days: int, history: set | 
 def predict_value(ds: Dataset, *, target: str, window_days: int, history: set | None = None, pack: str | None = None,
                   learner: str = "linear", cutoffs: int = 4, previous=None, min_gain: float = 0.0,
                   confidence: float | None = harness.CONFIDENCE, holdout=None, diagnostics: bool = True,
-                  row_cache: dict | None = None) -> Task:
+                  row_cache: dict | None = None, train_entities: set | None = None) -> Task:
     """How much will the next `target` event (within `window_days`) be worth? Entities with no such
-    event in the window teach nothing here (predict_event answers whether it happens)."""
-    b = _Builder(ds, target, history, pack, cache=row_cache)
+    event in the window teach nothing here (predict_event answers whether it happens). `train_entities` as in
+    predict_event."""
+    b = _Builder(ds, target, history, pack, cache=row_cache, train=train_entities)
     rows, y, keys, groups, base, segs = [], [], [], [], [], []
-    overall = [e.value for e in ds.events if e.type == target and e.value > 0]
+    overall = [e.value for evs in b.cohort.values() for e in evs if e.type == target and e.value > 0]
     mean_all = math.log1p(sum(overall) / len(overall)) if overall else 0.0
     for cut in b.cutoffs(window_days, cutoffs):
         cad = b.cadence(cut, window_days)
-        for eid, evs in b.by.items():
+        for eid, evs in b.cohort.items():
             nxt = next((e for e in evs if e.type == target and cut <= e.at < cut + timedelta(days=window_days) and e.value > 0), None)
             if nxt is None:
                 continue

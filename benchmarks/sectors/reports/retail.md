@@ -15,29 +15,78 @@
 
 In the last 187 days: 15,843 purchase events against 12,973 in the 187 days before (+22%, a clear change), total value 5,530,641 (+38%). 5,881 customers were active (3,867 seen for the first time in this data); 3,731 active before were not.
 
+## When
+
+28,816 of 28,816 invoices have a time of day.
+- Busiest: 12:00–14:00, with 28% of visits.
+- Most value: 12:00–14:00, with 27% of the value.
+- Quiet: no invoices at all from 22:00 to 07:00 in the 374 days with times.
+- Quietest hour while open (08:00–19:00): 18:00, with 513 invoices in the period.
+- To reach customers before they usually come in, send around 11:00.
+
+| Hour | Visits | Purchase | Value |
+|---|---|---|---|
+| 07:00 | 75 | 81 | £42,932 |
+| 08:00 | 488 | 548 | £242,582 |
+| 09:00 | 1614 | 1767 | £783,138 |
+| 10:00 | 2831 | 3180 | £1,127,538 |
+| 11:00 | 3122 | 3560 | £1,204,163 |
+| 12:00 | 3685 | 4290 | £1,365,832 |
+| 13:00 | 3369 | 3936 | £1,213,629 |
+| 14:00 | 3114 | 3516 | £1,155,534 |
+| 15:00 | 2945 | 3299 | £979,085 |
+| 16:00 | 2017 | 2295 | £805,010 |
+| 17:00 | 1253 | 1388 | £400,727 |
+| 18:00 | 438 | 513 | £124,735 |
+| 19:00 | 328 | 367 | £74,481 |
+| 20:00 | 63 | 75 | £20,105 |
+| 21:00 | 1 | 1 | £-5 |
+
+By day of the week, per day each kind of record covers:
+
+| Day | Purchase per day |
+|---|---|
+| Monday | 95.6 (48 days) |
+| Tuesday | 107.3 (53 days) |
+| Wednesday | 95.7 (53 days) |
+| Thursday | 115.9 (52 days) |
+| Friday | 88.6 (50 days) |
+| Saturday | 32.0 (1 day) |
+| Sunday | 59.6 (50 days) |
+
+Customers by group, when they usually come:
+
+- New: 327 customers, usually 12:00–14:00 (33% of their timed visits); most often on Tuesday and Thursday; average spend £332; send around 11:00.
+- Regular: 1,264 customers, usually 12:00–14:00 (31% of their timed visits); most often on Thursday and Tuesday; average spend £1,153; send around 11:00.
+- Top spenders: 480 customers, usually 12:00–14:00 (29% of their timed visits); most often on Thursday and Tuesday; average spend £10,192; send around 11:00.
+- Slipping: 613 customers, usually 12:00–14:00 (27% of their timed visits); most often on Thursday and Tuesday; average spend £1,554; send around 11:00.
+- Lost: 1,699 customers, usually 12:00–14:00 (30% of their timed visits); most often on Thursday and Tuesday; average spend £552; send around 11:00.
+
+Between visits: a median of 19.9 days, and 25% of returns within 7 days (15,731 returns by 3,025 customers). Most records cover 374 days, so longer gaps are under-counted.
+
 ## Patterns
 
 50 features found in the data; 471 comparisons tested; 20 hold after false-discovery control at 10% and are large enough to matter.
 - 49% of invoices in the evening fall on Thursday, against 18% of the rest (2344 vs 26472 invoices; p < 0.001).
-- Invoices that include STRAWBERRY CERAMIC TRINKET BOX average £853, against £297 for the rest (1767 vs 27049 invoices; p < 0.001). Part of the gap is size: invoices with more items are more likely to include any one item.
-- Invoices that include WHITE HANGING HEART T-LIGHT HOLDER average £715, against £280 for the rest (3409 vs 25407 invoices; p < 0.001). Part of the gap is size: invoices with more items are more likely to include any one item.
 - 0% of invoices in the evening fall on Sunday, against 11% of the rest (2344 vs 26472 invoices; p < 0.001).
-- Invoices that include JUMBO BAG RED RETROSPOT average £869, against £306 for the rest (1277 vs 27539 invoices; p < 0.001). Part of the gap is size: invoices with more items are more likely to include any one item.
-- Invoices that include SWEETHEART CERAMIC TRINKET BOX average £897, against £310 for the rest (1045 vs 27771 invoices; p < 0.001). Part of the gap is size: invoices with more items are more likely to include any one item.
+- Invoices that include STRAWBERRY CERAMIC TRINKET BOX average £853, against £333 for the rest (1767 vs 24121 invoices; p < 0.001). Part of the gap is size: invoices with more items are more likely to include any one item.
+- Invoices that include WHITE HANGING HEART T-LIGHT HOLDER average £715, against £316 for the rest (3409 vs 22479 invoices; p < 0.001). Part of the gap is size: invoices with more items are more likely to include any one item.
 - 6% of invoices in the evening fall on Wednesday, against 19% of the rest (2344 vs 26472 invoices; p < 0.001).
-- Invoices that include HOT WATER BOTTLE TEA AND SYMPATHY average £1,003, against £306 for the rest (1024 vs 27792 invoices; p < 0.001). Part of the gap is size: invoices with more items are more likely to include any one item.
-- Invoices that include HOME BUILDING BLOCK WORD average £734, against £311 for the rest (1341 vs 27475 invoices; p < 0.001). Part of the gap is size: invoices with more items are more likely to include any one item.
-- Invoices that include PACK OF 72 RETRO SPOT CAKE CASES average £1,063, against £293 for the rest (1419 vs 27397 invoices; p < 0.001). Part of the gap is size: invoices with more items are more likely to include any one item.
-- Invoices that include PARTY BUNTING average £979, against £307 for the rest (1017 vs 27799 invoices; p < 0.001). Part of the gap is size: invoices with more items are more likely to include any one item.
-- Invoices that include SET/20 RED SPOTTY PAPER NAPKINS average £946, against £310 for the rest (950 vs 27866 invoices; p < 0.001). Part of the gap is size: invoices with more items are more likely to include any one item.
-- Invoices that include LUNCH BAG RED SPOTTY average £933, against £304 for the rest (1246 vs 27570 invoices; p < 0.001). Part of the gap is size: invoices with more items are more likely to include any one item.
-- Invoices that include ASSORTED COLOUR BIRD ORNAMENT average £708, against £312 for the rest (1420 vs 27396 invoices; p < 0.001). Part of the gap is size: invoices with more items are more likely to include any one item.
-- Invoices that include LOVE BUILDING BLOCK WORD average £747, against £314 for the rest (1103 vs 27713 invoices; p < 0.001). Part of the gap is size: invoices with more items are more likely to include any one item.
-- Invoices that include PACK OF 60 PINK PAISLEY CAKE CASES average £1,196, against £295 for the rest (1160 vs 27656 invoices; p < 0.001). Part of the gap is size: invoices with more items are more likely to include any one item.
-- Invoices that include HANGING HEART ZINC T-LIGHT HOLDER average £988, against £309 for the rest (953 vs 27863 invoices; p < 0.001). Part of the gap is size: invoices with more items are more likely to include any one item.
-- Invoices that include REGENCY CAKESTAND 3 TIER average £801, against £292 for the rest (2186 vs 26630 invoices; p < 0.001). Part of the gap is size: invoices with more items are more likely to include any one item.
-- Invoices that include 60 TEATIME FAIRY CAKE CASES average £1,043, against £296 for the rest (1342 vs 27474 invoices; p < 0.001). Part of the gap is size: invoices with more items are more likely to include any one item.
-- Invoices that include SCOTTIE DOG HOT WATER BOTTLE average £930, against £309 for the rest (1002 vs 27814 invoices; p < 0.001). Part of the gap is size: invoices with more items are more likely to include any one item.
+- Invoices that include JUMBO BAG RED RETROSPOT average £869, against £343 for the rest (1277 vs 24611 invoices; p < 0.001). Part of the gap is size: invoices with more items are more likely to include any one item.
+- Invoices that include SWEETHEART CERAMIC TRINKET BOX average £897, against £346 for the rest (1045 vs 24843 invoices; p < 0.001). Part of the gap is size: invoices with more items are more likely to include any one item.
+- Invoices that include HOT WATER BOTTLE TEA AND SYMPATHY average £1,003, against £342 for the rest (1024 vs 24864 invoices; p < 0.001). Part of the gap is size: invoices with more items are more likely to include any one item.
+- Invoices that include PACK OF 72 RETRO SPOT CAKE CASES average £1,063, against £328 for the rest (1419 vs 24469 invoices; p < 0.001). Part of the gap is size: invoices with more items are more likely to include any one item.
+- Invoices that include PARTY BUNTING average £979, against £344 for the rest (1017 vs 24871 invoices; p < 0.001). Part of the gap is size: invoices with more items are more likely to include any one item.
+- Invoices that include PACK OF 60 PINK PAISLEY CAKE CASES average £1,196, against £330 for the rest (1160 vs 24728 invoices; p < 0.001). Part of the gap is size: invoices with more items are more likely to include any one item.
+- Invoices that include HOME BUILDING BLOCK WORD average £734, against £349 for the rest (1341 vs 24547 invoices; p < 0.001). Part of the gap is size: invoices with more items are more likely to include any one item.
+- Invoices that include SET/20 RED SPOTTY PAPER NAPKINS average £946, against £347 for the rest (950 vs 24938 invoices; p < 0.001). Part of the gap is size: invoices with more items are more likely to include any one item.
+- Invoices that include LUNCH BAG RED SPOTTY average £933, against £340 for the rest (1246 vs 24642 invoices; p < 0.001). Part of the gap is size: invoices with more items are more likely to include any one item.
+- Invoices that include HANGING HEART ZINC T-LIGHT HOLDER average £988, against £345 for the rest (953 vs 24935 invoices; p < 0.001). Part of the gap is size: invoices with more items are more likely to include any one item.
+- Invoices that include 60 TEATIME FAIRY CAKE CASES average £1,043, against £332 for the rest (1342 vs 24546 invoices; p < 0.001). Part of the gap is size: invoices with more items are more likely to include any one item.
+- Invoices that include REGENCY CAKESTAND 3 TIER average £801, against £329 for the rest (2186 vs 23702 invoices; p < 0.001). Part of the gap is size: invoices with more items are more likely to include any one item.
+- Invoices that include LOVE BUILDING BLOCK WORD average £747, against £352 for the rest (1103 vs 24785 invoices; p < 0.001). Part of the gap is size: invoices with more items are more likely to include any one item.
+- Invoices that include SCOTTIE DOG HOT WATER BOTTLE average £930, against £346 for the rest (1002 vs 24886 invoices; p < 0.001). Part of the gap is size: invoices with more items are more likely to include any one item.
+- Invoices that include ASSORTED COLOUR BIRD ORNAMENT average £708, against £349 for the rest (1420 vs 24468 invoices; p < 0.001). Part of the gap is size: invoices with more items are more likely to include any one item.
 
 ## Items bought together
 

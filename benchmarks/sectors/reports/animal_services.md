@@ -12,6 +12,62 @@
 
 In the last 2117 days: 69,115 intake events against 104,697 in the 2117 days before (-34%, a clear change). 64,091 animals were active (62,405 seen for the first time in this data); 92,196 active before were not.
 
+## When
+
+173,754 of 173,812 intakes have a time of day.
+- Busiest: 11:00–13:00, with 29% of visits.
+- Quietest hour while open (07:00–19:00): 07:00, with 2992 intakes in the period.
+- To reach animals before they usually come in, send around 10:00.
+
+| Hour | Visits | Intake |
+|---|---|---|
+| 00:00 | 422 | 422 |
+| 01:00 | 230 | 230 |
+| 02:00 | 132 | 132 |
+| 03:00 | 125 | 125 |
+| 04:00 | 78 | 78 |
+| 05:00 | 71 | 71 |
+| 06:00 | 353 | 354 |
+| 07:00 | 2991 | 2992 |
+| 08:00 | 3761 | 3761 |
+| 09:00 | 4289 | 4290 |
+| 10:00 | 8798 | 8799 |
+| 11:00 | 26802 | 26811 |
+| 12:00 | 24101 | 24106 |
+| 13:00 | 20980 | 20984 |
+| 14:00 | 18285 | 18289 |
+| 15:00 | 17855 | 17861 |
+| 16:00 | 16681 | 16685 |
+| 17:00 | 11749 | 11751 |
+| 18:00 | 9810 | 9813 |
+| 19:00 | 2209 | 2210 |
+| 20:00 | 983 | 984 |
+| 21:00 | 1096 | 1098 |
+| 22:00 | 965 | 965 |
+| 23:00 | 943 | 943 |
+
+By day of the week, per day each kind of record covers:
+
+| Day | Intake per day |
+|---|---|
+| Monday | 45.7 (603 days) |
+| Tuesday | 44.8 (605 days) |
+| Wednesday | 44.1 (604 days) |
+| Thursday | 42.5 (605 days) |
+| Friday | 43.2 (605 days) |
+| Saturday | 36.6 (604 days) |
+| Sunday | 30.8 (604 days) |
+
+Animals by group, when they usually come:
+
+- New: 1,329 animals, usually 11:00–13:00 (36% of their timed visits); most often on Thursday and Monday; average spend 0; send around 10:00.
+- Regular: 107 animals, usually 11:00–13:00 (36% of their timed visits); most often on Friday and Monday; average spend 0; send around 10:00.
+- Top spenders: none.
+- Slipping: 131 animals, usually 11:00–13:00 (35% of their timed visits); most often on Friday and Tuesday; average spend 0; send around 10:00.
+- Lost: 154,720 animals, usually 11:00–13:00 (29% of their timed visits); most often on Monday and Tuesday; average spend 0; send around 10:00.
+
+Between visits: a median of 98.9 days, and 5% of returns within 7 days (17,480 returns by 13,457 animals). Most records cover 4234 days, so longer gaps are under-counted.
+
 ## Patterns
 
 26 features found in the data; 266 comparisons tested; 20 hold after false-discovery control at 10% and are large enough to matter.

@@ -309,3 +309,34 @@ def test_an_outcome_named_by_value_sets_the_event_type(tmp_path):
     assert "'Fail' is a value of 'results'" in text
     assert all(p["target"] == "Fail" for p in collect["predictions"])
     assert not any("results is" in f for f in collect["patterns"]["found"])   # the type column is not also an attribute
+
+
+def test_bills_and_check_ins_get_a_when_section_with_the_business_windows(tmp_path):
+    """Two files about the same guests (bills with an amount, QR check-ins without), a guest list with a visits count and
+    yes/no written t/f: the report says when guests come, by group, and the visits count is never a pattern."""
+    import random
+    from datetime import datetime, timedelta
+    rnd = random.Random(2)
+    bills, checkins = [], []
+    for g in range(80):
+        day = datetime(2026, 10, 1) + timedelta(days=rnd.randint(0, 5))
+        while day < datetime(2026, 11, 3):
+            t = day.replace(hour=rnd.choice([18, 19]), minute=rnd.randint(1, 59))
+            bills.append({"guest": f"G{g}", "at": t.strftime("%Y-%m-%dT%H:%M:%S"), "amount": str(200 + rnd.randint(0, 400)),
+                          "pay": rnd.choice(["Cash", "UPI"])})
+            checkins.append({"guest": f"G{g}", "at": (t - timedelta(minutes=15)).strftime("%Y-%m-%dT%H:%M:%S")})
+            day += timedelta(days=rnd.randint(2, 9))
+    _write_csv(tmp_path / "bills.csv", bills)
+    _write_csv(tmp_path / "checkins.csv", checkins)
+    _write_csv(tmp_path / "guests.csv", [{"guest": f"G{g}", "ok": "t" if g % 10 else "f", "visits": str(g % 3)} for g in range(80)])
+    cfg = {"records": [{"file": "bills.csv", "event": "bill"}, {"file": "checkins.csv", "event": "check-in"}],
+           "entity_table": {"file": "guests.csv", "trainable": "ok"}, "target": "bill", "noun": "visits", "currency": "₹",
+           "entities": "guests", "train": False,
+           "timing": {"first_timer_days": 30, "at_risk_days": 30, "lost_days": 60, "group_names": {"top": "VIP"},
+                      "visits_column": "visits"}}
+    collect = {}
+    text = report.run(cfg, tmp_path, collect)
+    assert "## When" in text and "Busiest: 18:00–20:00" in text and "- VIP:" in text
+    assert collect["timing"]["peak"]["start"] == 18                 # a check-in and its bill are one visit
+    assert not any("visits" in f.split(" where ")[-1] for f in collect["patterns"]["found"])
+    assert report.trainable({"entity_table": {"trainable": "ok"}}, report.build(cfg, tmp_path)[0])[0] == {f"G{g}" for g in range(80) if g % 10}

@@ -57,3 +57,36 @@ def test_column_names_and_yes_no_flags_read_as_words():
     assert patterns._where("no_guest = False") == "not marked no guest"
     assert patterns._does("no_guest = True") == "are marked no guest"
     assert patterns._does("PaymentMode = Card") == "have payment mode Card"
+
+
+def test_records_without_a_time_of_day_get_no_part_of_day():
+    ds = _orders(n=100)
+    dated = [Event(e.entity, e.at.replace(hour=0, minute=0, second=0), e.type, e.value, e.attrs, e.items) for e in ds.events[:50]]
+    _feats, per_event = patterns.features(Dataset(ds.entities, dated + ds.events[50:]))
+    assert not any(src == "part_of_day" for s in per_event[:50] for src, _label in s)
+    assert all(any(src == "part_of_day" for src, _label in s) for s in per_event[50:])
+
+
+def test_two_files_report_patterns_not_how_they_were_exported():
+    """Bills carry an amount and an in-store channel; check-ins carry neither an amount nor that channel. Neither fact
+    is a pattern: amounts are compared among bills only, and features of one file are not compared with the other."""
+    bills = _orders(n=300).events
+    rnd = random.Random(3)
+    checkins = [Event(f"C{rnd.randint(1, 300)}", NOW - timedelta(days=rnd.randint(0, 60), hours=rnd.randint(0, 9)), "check-in",
+                      0.0, {"channel": "qr"}) for _ in range(150)]
+    ds = Dataset([Entity(f"C{i}") for i in range(1, 301)],
+                 [Event(e.entity, e.at, "bill", e.value, e.attrs, e.items) for e in bills] + checkins)
+    found = patterns.find(ds, item_groups=MENU, noun="visits", currency="₹")["found"]
+    texts = " | ".join(f["text"] for f in found)
+    assert "type is bill average" not in texts and "channel is qr" not in texts and "have type bill" not in texts
+    assert any(f["kind"] == "value" and f["feature"] == "includes Pizza" for f in found)       # bills still compared
+
+
+def test_records_missing_a_column_are_left_out_of_its_comparisons():
+    """Half the records come from a file with no channel, payment or items. Among the rest nothing is related, so
+    "store orders include pizza more than the rest" must not come from comparing against records with no items."""
+    ds = _orders(n=300, planted=False)
+    rnd = random.Random(9)
+    bare = [Event(f"C{rnd.randint(1, 300)}", e.at - timedelta(days=61), "order", e.value) for e in ds.events]
+    found = patterns.find(Dataset(ds.entities, ds.events + bare), item_groups=MENU)["found"]
+    assert [f["text"] for f in found if f["kind"] == "rate"] == []

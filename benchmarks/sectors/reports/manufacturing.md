@@ -16,16 +16,73 @@
 
 In the last 183 days: 1,953 error events against 1,966 in the 183 days before (-1%, within normal variation). 361 failure events against 400 in the 183 days before (-10%, within normal variation). 100 machines were active (0 seen for the first time in this data); 0 active before were not.
 
+## When
+
+4,554 of 4,680 events have a time of day.
+- Busiest: 05:00–07:00, with 39% of visits.
+- Quiet: no events at all from 00:00 to 01:00 in the 365 days with times.
+- Quietest hour while open (06:00–07:00): 06:00, with 1865 events in the period.
+- To reach machines before they usually come in, send around 04:00.
+
+| Hour | Visits | Error | Failure |
+|---|---|---|---|
+| 01:00 | 131 | 132 | 0 |
+| 02:00 | 140 | 142 | 0 |
+| 03:00 | 127 | 112 | 18 |
+| 04:00 | 126 | 127 | 0 |
+| 05:00 | 116 | 117 | 0 |
+| 06:00 | 1502 | 1122 | 743 |
+| 07:00 | 108 | 119 | 0 |
+| 08:00 | 125 | 135 | 0 |
+| 09:00 | 108 | 113 | 0 |
+| 10:00 | 124 | 124 | 0 |
+| 11:00 | 96 | 98 | 0 |
+| 12:00 | 120 | 120 | 0 |
+| 13:00 | 129 | 130 | 0 |
+| 14:00 | 125 | 128 | 0 |
+| 15:00 | 127 | 129 | 0 |
+| 16:00 | 110 | 113 | 0 |
+| 17:00 | 123 | 124 | 0 |
+| 18:00 | 126 | 127 | 0 |
+| 19:00 | 107 | 108 | 0 |
+| 20:00 | 126 | 127 | 0 |
+| 21:00 | 108 | 108 | 0 |
+| 22:00 | 115 | 116 | 0 |
+| 23:00 | 121 | 122 | 0 |
+
+By day of the week, per day each kind of record covers:
+
+| Day | Error per day | Failure per day |
+|---|---|---|
+| Monday | 9.9 (52 days) | 2.6 (42 days) |
+| Tuesday | 11.0 (52 days) | 2.4 (43 days) |
+| Wednesday | 10.4 (52 days) | 2.7 (46 days) |
+| Thursday | 10.2 (53 days) | 2.5 (40 days) |
+| Friday | 10.2 (53 days) | 2.8 (43 days) |
+| Saturday | 10.0 (52 days) | 2.4 (46 days) |
+| Sunday | 11.0 (52 days) | 2.3 (41 days) |
+
+Machines by group, when they usually come:
+
+- New: none.
+- Regular: 100 machines, usually 05:00–07:00 (39% of their timed visits); most often on Wednesday and Sunday; average spend 0; send around 04:00.
+- Top spenders: none.
+- Slipping: none.
+- Lost: none.
+
+Between visits: a median of 5.2 days, and 57% of returns within 7 days (4,150 returns by 100 machines). Most records cover 365 days, so longer gaps are under-counted.
+
 ## Patterns
 
-24 features found in the data; 221 comparisons tested; 7 hold after false-discovery control at 10% and are large enough to matter.
-- 76% of events before noon have type error, against 100% of the rest (3228 vs 1452 events; p < 0.001).
-- 100% of events in the evening have type error, against 80% of the rest (832 vs 3848 events; p < 0.001).
-- 100% of events in the afternoon have type error, against 81% of the rest (620 vs 4060 events; p < 0.001).
-- 52% of events where failure is Failure Code 3: Fuse blown due to excess voltage have model model1, against 17% of the rest (131 vs 4549 events; p < 0.001).
-- 48% of events where failure is Failure Code 3: Fuse blown due to excess voltage have model model2, against 18% of the rest (131 vs 4549 events; p < 0.001).
-- 0% of events where failure is Failure Code 3: Fuse blown due to excess voltage have model model3, against 34% of the rest (131 vs 4549 events; p < 0.001).
-- 0% of events where failure is Failure Code 3: Fuse blown due to excess voltage have model model4, against 31% of the rest (131 vs 4549 events; p < 0.001).
+24 features found in the data; 194 comparisons tested; 8 hold after false-discovery control at 10% and are large enough to matter.
+- 0% of events where failure is Failure Code 3: Fuse blown due to excess voltage have model model3, against 35% of the rest (131 vs 630 events; p < 0.001).
+- 48% of events where failure is Failure Code 3: Fuse blown due to excess voltage have model model2, against 17% of the rest (131 vs 630 events; p < 0.001).
+- 52% of events where failure is Failure Code 3: Fuse blown due to excess voltage have model model1, against 19% of the rest (131 vs 630 events; p < 0.001).
+- 0% of events where failure is Failure Code 3: Fuse blown due to excess voltage have model model4, against 29% of the rest (131 vs 630 events; p < 0.001).
+- 32% of events where failure is Failure Code 2: Unstable vibrations have model model4, against 20% of the rest (259 vs 502 events; p < 0.001).
+- 18% of events where failure is Failure Code 2: Unstable vibrations have model model1, against 28% of the rest (259 vs 502 events; p = 0.001).
+- 32% of events where failure is Failure Code 1: Oil level below minimum threshold have model model4, against 21% of the rest (192 vs 569 events; p = 0.004).
+- 17% of events where failure is Failure Code 1: Oil level below minimum threshold have model model1, against 27% of the rest (192 vs 569 events; p = 0.005).
 
 ## Predictions
 

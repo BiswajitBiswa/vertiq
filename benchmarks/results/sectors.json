@@ -1,8 +1,8 @@
 {
- "generated": "2026-10-27",
+ "generated": "2026-11-04",
  "machine": "arm64, 12 cores",
  "python": "3.12.16",
- "wall_seconds": 820.9,
+ "wall_seconds": 1727.0,
  "sectors": [
   {
    "name": "retail",
@@ -20,25 +20,25 @@
     "tested": 471,
     "found": [
      "49% of invoices in the evening fall on Thursday, against 18% of the rest (2344 vs 26472 invoices; p < 0.001).",
-     "Invoices that include STRAWBERRY CERAMIC TRINKET BOX average £853, against £297 for the rest (1767 vs 27049 invoices; p < 0.001). Part of the gap is size: invoices with more items are more likely to include any one item.",
-     "Invoices that include WHITE HANGING HEART T-LIGHT HOLDER average £715, against £280 for the rest (3409 vs 25407 invoices; p < 0.001). Part of the gap is size: invoices with more items are more likely to include any one item.",
      "0% of invoices in the evening fall on Sunday, against 11% of the rest (2344 vs 26472 invoices; p < 0.001).",
-     "Invoices that include JUMBO BAG RED RETROSPOT average £869, against £306 for the rest (1277 vs 27539 invoices; p < 0.001). Part of the gap is size: invoices with more items are more likely to include any one item.",
-     "Invoices that include SWEETHEART CERAMIC TRINKET BOX average £897, against £310 for the rest (1045 vs 27771 invoices; p < 0.001). Part of the gap is size: invoices with more items are more likely to include any one item.",
+     "Invoices that include STRAWBERRY CERAMIC TRINKET BOX average £853, against £333 for the rest (1767 vs 24121 invoices; p < 0.001). Part of the gap is size: invoices with more items are more likely to include any one item.",
+     "Invoices that include WHITE HANGING HEART T-LIGHT HOLDER average £715, against £316 for the rest (3409 vs 22479 invoices; p < 0.001). Part of the gap is size: invoices with more items are more likely to include any one item.",
      "6% of invoices in the evening fall on Wednesday, against 19% of the rest (2344 vs 26472 invoices; p < 0.001).",
-     "Invoices that include HOT WATER BOTTLE TEA AND SYMPATHY average £1,003, against £306 for the rest (1024 vs 27792 invoices; p < 0.001). Part of the gap is size: invoices with more items are more likely to include any one item.",
-     "Invoices that include HOME BUILDING BLOCK WORD average £734, against £311 for the rest (1341 vs 27475 invoices; p < 0.001). Part of the gap is size: invoices with more items are more likely to include any one item.",
-     "Invoices that include PACK OF 72 RETRO SPOT CAKE CASES average £1,063, against £293 for the rest (1419 vs 27397 invoices; p < 0.001). Part of the gap is size: invoices with more items are more likely to include any one item.",
-     "Invoices that include PARTY BUNTING average £979, against £307 for the rest (1017 vs 27799 invoices; p < 0.001). Part of the gap is size: invoices with more items are more likely to include any one item.",
-     "Invoices that include SET/20 RED SPOTTY PAPER NAPKINS average £946, against £310 for the rest (950 vs 27866 invoices; p < 0.001). Part of the gap is size: invoices with more items are more likely to include any one item.",
-     "Invoices that include LUNCH BAG RED SPOTTY average £933, against £304 for the rest (1246 vs 27570 invoices; p < 0.001). Part of the gap is size: invoices with more items are more likely to include any one item.",
-     "Invoices that include ASSORTED COLOUR BIRD ORNAMENT average £708, against £312 for the rest (1420 vs 27396 invoices; p < 0.001). Part of the gap is size: invoices with more items are more likely to include any one item.",
-     "Invoices that include LOVE BUILDING BLOCK WORD average £747, against £314 for the rest (1103 vs 27713 invoices; p < 0.001). Part of the gap is size: invoices with more items are more likely to include any one item.",
-     "Invoices that include PACK OF 60 PINK PAISLEY CAKE CASES average £1,196, against £295 for the rest (1160 vs 27656 invoices; p < 0.001). Part of the gap is size: invoices with more items are more likely to include any one item.",
-     "Invoices that include HANGING HEART ZINC T-LIGHT HOLDER average £988, against £309 for the rest (953 vs 27863 invoices; p < 0.001). Part of the gap is size: invoices with more items are more likely to include any one item.",
-     "Invoices that include REGENCY CAKESTAND 3 TIER average £801, against £292 for the rest (2186 vs 26630 invoices; p < 0.001). Part of the gap is size: invoices with more items are more likely to include any one item.",
-     "Invoices that include 60 TEATIME FAIRY CAKE CASES average £1,043, against £296 for the rest (1342 vs 27474 invoices; p < 0.001). Part of the gap is size: invoices with more items are more likely to include any one item.",
-     "Invoices that include SCOTTIE DOG HOT WATER BOTTLE average £930, against £309 for the rest (1002 vs 27814 invoices; p < 0.001). Part of the gap is size: invoices with more items are more likely to include any one item."
+     "Invoices that include JUMBO BAG RED RETROSPOT average £869, against £343 for the rest (1277 vs 24611 invoices; p < 0.001). Part of the gap is size: invoices with more items are more likely to include any one item.",
+     "Invoices that include SWEETHEART CERAMIC TRINKET BOX average £897, against £346 for the rest (1045 vs 24843 invoices; p < 0.001). Part of the gap is size: invoices with more items are more likely to include any one item.",
+     "Invoices that include HOT WATER BOTTLE TEA AND SYMPATHY average £1,003, against £342 for the rest (1024 vs 24864 invoices; p < 0.001). Part of the gap is size: invoices with more items are more likely to include any one item.",
+     "Invoices that include PACK OF 72 RETRO SPOT CAKE CASES average £1,063, against £328 for the rest (1419 vs 24469 invoices; p < 0.001). Part of the gap is size: invoices with more items are more likely to include any one item.",
+     "Invoices that include PARTY BUNTING average £979, against £344 for the rest (1017 vs 24871 invoices; p < 0.001). Part of the gap is size: invoices with more items are more likely to include any one item.",
+     "Invoices that include PACK OF 60 PINK PAISLEY CAKE CASES average £1,196, against £330 for the rest (1160 vs 24728 invoices; p < 0.001). Part of the gap is size: invoices with more items are more likely to include any one item.",
+     "Invoices that include HOME BUILDING BLOCK WORD average £734, against £349 for the rest (1341 vs 24547 invoices; p < 0.001). Part of the gap is size: invoices with more items are more likely to include any one item.",
+     "Invoices that include SET/20 RED SPOTTY PAPER NAPKINS average £946, against £347 for the rest (950 vs 24938 invoices; p < 0.001). Part of the gap is size: invoices with more items are more likely to include any one item.",
+     "Invoices that include LUNCH BAG RED SPOTTY average £933, against £340 for the rest (1246 vs 24642 invoices; p < 0.001). Part of the gap is size: invoices with more items are more likely to include any one item.",
+     "Invoices that include HANGING HEART ZINC T-LIGHT HOLDER average £988, against £345 for the rest (953 vs 24935 invoices; p < 0.001). Part of the gap is size: invoices with more items are more likely to include any one item.",
+     "Invoices that include 60 TEATIME FAIRY CAKE CASES average £1,043, against £332 for the rest (1342 vs 24546 invoices; p < 0.001). Part of the gap is size: invoices with more items are more likely to include any one item.",
+     "Invoices that include REGENCY CAKESTAND 3 TIER average £801, against £329 for the rest (2186 vs 23702 invoices; p < 0.001). Part of the gap is size: invoices with more items are more likely to include any one item.",
+     "Invoices that include LOVE BUILDING BLOCK WORD average £747, against £352 for the rest (1103 vs 24785 invoices; p < 0.001). Part of the gap is size: invoices with more items are more likely to include any one item.",
+     "Invoices that include SCOTTIE DOG HOT WATER BOTTLE average £930, against £346 for the rest (1002 vs 24886 invoices; p < 0.001). Part of the gap is size: invoices with more items are more likely to include any one item.",
+     "Invoices that include ASSORTED COLOUR BIRD ORNAMENT average £708, against £349 for the rest (1420 vs 24468 invoices; p < 0.001). Part of the gap is size: invoices with more items are more likely to include any one item."
     ]
    },
    "combos": [
@@ -143,7 +143,7 @@
      "rows": 4491
     }
    ],
-   "seconds": 82.1
+   "seconds": 461.6
   },
   {
    "name": "food_safety",
@@ -158,16 +158,10 @@
    "patterns": {
     "status": "ok",
     "features": 17,
-    "tested": 94,
+    "tested": 77,
     "found": [
-     "70% of inspections where risk is All have type Not Ready, against 2% of the rest (70 vs 136964 inspections; p < 0.001).",
-     "81% of inspections on Saturday have risk Risk 2 (Medium), against 15% of the rest (26 vs 137008 inspections; p < 0.001).",
-     "12% of inspections on Saturday have risk Risk 1 (High), against 79% of the rest (26 vs 137008 inspections; p < 0.001).",
-     "1% of inspections where risk is All have type Pass, against 45% of the rest (70 vs 136964 inspections; p < 0.001).",
-     "58% of inspections on Saturday have type Pass w/ Conditions, against 19% of the rest (26 vs 137008 inspections; p < 0.001).",
-     "0% of inspections where risk is All have type Pass w/ Conditions, against 19% of the rest (70 vs 136964 inspections; p < 0.001).",
-     "0% of inspections where risk is All have type Fail, against 19% of the rest (70 vs 136964 inspections; p < 0.001).",
-     "15% of inspections on Saturday have type Pass, against 45% of the rest (26 vs 137008 inspections; p = 0.002)."
+     "81% of inspections on Saturday have risk Risk 2 (Medium), against 14% of the rest (26 vs 123680 inspections; p < 0.001).",
+     "12% of inspections on Saturday have risk Risk 1 (High), against 81% of the rest (26 vs 123680 inspections; p < 0.001)."
     ]
    },
    "combos": [],
@@ -227,7 +221,7 @@
      "rows": 104595
     }
    ],
-   "seconds": 260.9
+   "seconds": 979.3
   },
   {
    "name": "animal_services",
@@ -325,7 +319,7 @@
      "rows": 599993
     }
    ],
-   "seconds": 820.8
+   "seconds": 1726.6
   },
   {
    "name": "manufacturing",
@@ -340,15 +334,16 @@
    "patterns": {
     "status": "ok",
     "features": 24,
-    "tested": 221,
+    "tested": 194,
     "found": [
-     "76% of events before noon have type error, against 100% of the rest (3228 vs 1452 events; p < 0.001).",
-     "100% of events in the evening have type error, against 80% of the rest (832 vs 3848 events; p < 0.001).",
-     "100% of events in the afternoon have type error, against 81% of the rest (620 vs 4060 events; p < 0.001).",
-     "52% of events where failure is Failure Code 3: Fuse blown due to excess voltage have model model1, against 17% of the rest (131 vs 4549 events; p < 0.001).",
-     "48% of events where failure is Failure Code 3: Fuse blown due to excess voltage have model model2, against 18% of the rest (131 vs 4549 events; p < 0.001).",
-     "0% of events where failure is Failure Code 3: Fuse blown due to excess voltage have model model3, against 34% of the rest (131 vs 4549 events; p < 0.001).",
-     "0% of events where failure is Failure Code 3: Fuse blown due to excess voltage have model model4, against 31% of the rest (131 vs 4549 events; p < 0.001)."
+     "0% of events where failure is Failure Code 3: Fuse blown due to excess voltage have model model3, against 35% of the rest (131 vs 630 events; p < 0.001).",
+     "48% of events where failure is Failure Code 3: Fuse blown due to excess voltage have model model2, against 17% of the rest (131 vs 630 events; p < 0.001).",
+     "52% of events where failure is Failure Code 3: Fuse blown due to excess voltage have model model1, against 19% of the rest (131 vs 630 events; p < 0.001).",
+     "0% of events where failure is Failure Code 3: Fuse blown due to excess voltage have model model4, against 29% of the rest (131 vs 630 events; p < 0.001).",
+     "32% of events where failure is Failure Code 2: Unstable vibrations have model model4, against 20% of the rest (259 vs 502 events; p < 0.001).",
+     "18% of events where failure is Failure Code 2: Unstable vibrations have model model1, against 28% of the rest (259 vs 502 events; p = 0.001).",
+     "32% of events where failure is Failure Code 1: Oil level below minimum threshold have model model4, against 21% of the rest (192 vs 569 events; p = 0.004).",
+     "17% of events where failure is Failure Code 1: Oil level below minimum threshold have model model1, against 27% of the rest (192 vs 569 events; p = 0.005)."
     ]
    },
    "combos": [],
@@ -408,7 +403,7 @@
      "rows": 300
     }
    ],
-   "seconds": 1.1
+   "seconds": 6.0
   },
   {
    "name": "transport",
@@ -425,11 +420,9 @@
     "features": 15,
     "tested": 86,
     "found": [
-     "Collisions where borough is MANHATTAN average 0, against 1 for the rest (18528 vs 103442 collisions; p < 0.001).",
-     "Collisions before noon average 1, against 1 for the rest (48675 vs 73295 collisions; p < 0.001).",
-     "Collisions in the evening average 1, against 1 for the rest (39195 vs 82775 collisions; p < 0.001).",
-     "Collisions where borough is QUEENS average 1, against 1 for the rest (25020 vs 96950 collisions; p < 0.001).",
-     "Collisions where borough is STATEN ISLAND average 0, against 1 for the rest (3906 vs 118064 collisions; p < 0.001)."
+     "Collisions before noon average 1, against 1 for the rest (46166 vs 73295 collisions; p < 0.001).",
+     "Collisions in the evening average 1, against 1 for the rest (39195 vs 80266 collisions; p < 0.001).",
+     "Collisions where borough is MANHATTAN average 0, against 1 for the rest (18528 vs 77718 collisions; p < 0.001)."
     ]
    },
    "combos": [],
@@ -507,7 +500,7 @@
      "rows": 6693
     }
    ],
-   "seconds": 250.7
+   "seconds": 970.9
   }
  ]
 }
