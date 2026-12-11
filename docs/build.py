@@ -131,7 +131,7 @@ CAPABILITIES = [
     ("Intervention effects", "Effect of any recorded action, such as a maintenance programme, outreach call or carrier change, estimated against a control group, with the entities it helps most.", "tasks.predict_uplift"),
     ("Effects without a control group", "Matched-cohort and doubly robust estimates when an intervention was not randomised, with balance and overlap diagnostics and an interval.", "causal"),
     ("Time to next event", "Probability of the next event within a window given the time elapsed, personalised to each entity's rhythm.", "survival"),
-    ("Affinity and sequences", "Co-purchase associations, the next likely product, replenishment intervals and tested A-then-B patterns with their typical lag.", "affinity · sequences"),
+    ("Affinity and sequences", "Co-purchase associations, the next likely product, replenishment intervals, who would like a theme (tested against buyers it was not shown) and tested A-then-B patterns with their typical lag.", "affinity · sequences"),
     ("Tested insights", "Segment-level patterns reported only after false-discovery-rate control.", "insights"),
     ("Monitoring", "Input and score drift, accuracy on new outcomes, and sequential tests of one rate or two live arms that can be checked after every observation.", "drift · sequential"),
     ("Pattern search", "Finds patterns without being told where to look: every attribute, group, weekday, part of day and item group is compared with the value and with every other feature, under false-discovery control, and written as sentences.", "patterns"),

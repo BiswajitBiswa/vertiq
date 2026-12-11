@@ -66,3 +66,16 @@ def test_too_few_times_of_day_say_so():
     t = timing.analyse(ds)
     assert t["status"] == "learning" and "peak" not in t
     assert "have a time of day" in timing.describe(t)[0]
+
+
+def test_a_clock_time_that_holds_a_pile_of_records_is_read_as_no_time():
+    """Date-only records moved to 05:30:00 by a time-zone conversion are dates without a time, not a 5 am rush."""
+    ds = _cafe()
+    stuck = [Event(f"S{i}", (END - timedelta(days=i % 25)).replace(hour=5, minute=30, second=0), "bill", 200.0)
+             for i in range(60)]
+    t = timing.analyse(Dataset(ds.entities, ds.events + stuck))
+    assert t["untimed"] == {"clocks": ["05:30:00"], "records": 60}
+    assert t["hours"][5]["bill"] == 0 and t["peak"]["start"] in (17, 18)
+    assert "were read as dates without a time of day" in "\n".join(timing.describe(t))
+    named = timing.analyse(ds, {"untimed_clocks": ["18:00:00"]})        # a caller can name one too
+    assert named["untimed"]["clocks"] == ["18:00:00"]

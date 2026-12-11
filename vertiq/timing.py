@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import statistics
 from collections import Counter, defaultdict
+from dataclasses import replace
 from datetime import datetime, timedelta
 
 from .contract import Dataset
@@ -24,6 +25,7 @@ from .contract import Dataset
 DAYS = ("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday")
 GROUPS = ("new", "regular", "top", "slipping", "lost")
 NAMES = {"new": "New", "regular": "Regular", "top": "Top spenders", "slipping": "Slipping", "lost": "Lost"}
+STUCK_SHARE, STUCK_MIN = 0.1, 20   # one exact clock time holding this share of timed records is no real time
 DEFAULTS = {"visit_hours": 3, "first_timer_days": 45, "at_risk_days": 45, "lost_days": 90, "top_share": 0.2,
             "send_lead_hours": 1, "visits_column": None}
 MIN_TIMED = 30                 # timed records needed before hours are described
@@ -101,10 +103,25 @@ def groups(ds: Dataset, vis: dict, cfg: dict) -> dict[str, str]:
     return out
 
 
+def stuck_clocks(ds: Dataset, named=()) -> set[str]:
+    """Clock times ("HH:MM:SS") that stand for "time unknown": the ones named, and any one exact time holding at
+    least STUCK_SHARE of timed records (and STUCK_MIN of them). Records imported with a day but no time often land
+    on one instant (midnight UTC, read as 05:30 in India); real visits never pile onto one second like that."""
+    clocks = Counter(e.at.strftime("%H:%M:%S") for e in ds.events if _timed(e.at))
+    n = sum(clocks.values())
+    return set(named) | {c for c, k in clocks.items() if k >= STUCK_MIN and k >= STUCK_SHARE * n}
+
+
 def analyse(ds: Dataset, config: dict | None = None) -> dict:
     """{"status", "hours", "days", "peak", "quiet", "groups", "gaps", "send", ...}; "learning" when too few records
-    have a time of day to describe hours (days and gaps are still given)."""
+    have a time of day to describe hours (days and gaps are still given). Records at a stuck clock time
+    (stuck_clocks; config "untimed_clocks" names more) are read as dates without a time, and "untimed" says how many."""
     cfg = {**DEFAULTS, **(config or {})}
+    stuck = stuck_clocks(ds, cfg.get("untimed_clocks") or ())
+    moved = sum(1 for e in ds.events if _timed(e.at) and e.at.strftime("%H:%M:%S") in stuck)
+    if moved:
+        ds = Dataset(ds.entities, [replace(e, at=e.at.replace(hour=0, minute=0, second=0, microsecond=0))
+                                   if _timed(e.at) and e.at.strftime("%H:%M:%S") in stuck else e for e in ds.events], ds.actions)
     events = ds.events
     if not events:
         return {"status": "learning", "timed": 0}
@@ -115,7 +132,8 @@ def analyse(ds: Dataset, config: dict | None = None) -> dict:
     starts = [t for vs in vis.values() for t, _v in vs if _timed(t)] + [e.at for e in anon]
     out: dict = {"status": "ok" if len(timed) >= MIN_TIMED else "learning", "timed": len(timed), "records": len(events),
                  "types": types, "first": min(e.at for e in events), "last": max(e.at for e in events),
-                 "timed_days": ((max(e.at for e in timed) - min(e.at for e in timed)).days + 1) if timed else 0}
+                 "timed_days": ((max(e.at for e in timed) - min(e.at for e in timed)).days + 1) if timed else 0,
+                 "untimed": {"clocks": sorted(stuck), "records": moved}}
     # hours: visits, each kind of record, value
     hours: dict[int, dict] = {}
     for h in range(24):
@@ -208,6 +226,10 @@ def describe(t: dict, *, noun: str = "records", entities: str = "entities", curr
         return ["No dated records."]
     lines = []
     ty = t["types"]
+    u = t.get("untimed") or {}
+    if u.get("records"):
+        lines.append(f"{u['records']:,} {noun} all at {', '.join(u['clocks'])} were read as dates without a time of day "
+                     "(no real clock piles that many onto one second).")
     if t["status"] == "learning":
         lines.append(f"Only {t['timed']} {noun} have a time of day ({MIN_TIMED} needed), so hours are not described.")
     else:
