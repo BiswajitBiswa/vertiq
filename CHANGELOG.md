@@ -2,6 +2,12 @@
 
 All notable changes are recorded here. Versions follow semantic versioning; before 1.0 the API may change between minor versions.
 
+## 0.2.7 (2026-12-14)
+
+- Documentation only; no change to the package's code. The architecture page explains how a record becomes a decision
+  (steps, the four kinds of answer, plugin types and the sectors tested, each selectable) and where Vertiq fits next to
+  AI agents: what is different, what is not new and what is not yet shown.
+
 ## 0.2.6 (2026-12-11)
 
 - `affinity.theme(baskets, words, known=[...])`: who would like a theme ("coffee", "christmas"). Buyers (items whose
