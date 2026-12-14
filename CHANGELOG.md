@@ -10,7 +10,7 @@ All notable changes are recorded here. Versions follow semantic versioning; befo
   non-buyers first" on buyers it was not shown (a third of the buyers hidden at a time, their theme items removed,
   gain clear at 90%); otherwise the answer is the buyers only. Returns `{"entities": [(id, score)], "picked",
   "items", "related", "check", ...}`. On the public Online Retail II data it beat the rule for all five themes tried
-  (AUC 0.81 to 0.88 against 0.81 to 0.87); on a small cafe export it did not, and returned the buyers only.
+  (AUC 0.81 to 0.88 against 0.81 to 0.87). When it does not beat the rule, the answer is the buyers only.
 
 - `timing`: one exact clock time holding a pile of records (at least 10% of timed records, and 20 of them) is read as
   "time unknown": records imported with a day but no time, often landed on one instant such as midnight UTC (05:30 in

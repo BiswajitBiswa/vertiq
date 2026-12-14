@@ -681,6 +681,216 @@ def build_index():
     page("index.html", "Vertiq", body, "Self-improving decision intelligence: a local language model and outcome-trained decision models, improved through recursive self-improvement under an evaluation gate.")
 
 
+# ---- how it works, step by step (architecture page) ---------------------------------------------
+HOW_STEPS = [
+    ("Records in", "Any export", [
+        "One shape for every sector: who or what (the entity), when, what happened, and an optional amount.",
+        "A bill, a clinic visit, a loan payment, a delivery and a machine error all fit.",
+        "Optional: line items, and a table with one row per entity."]),
+    ("Read and map", "Columns found", [
+        "Vertiq finds which column is the entity, the time, the type and the amount.",
+        "Vertiq LM (runs locally) or the rule-based proposer suggests a mapping; validation checks it and flags what it cannot settle.",
+        "Problems are reported, not guessed: placeholder ids, day and month order, clock times stuck on one value."]),
+    ("Features", "Plus plugins", [
+        "Built only from history before each cutoff: recency, frequency, gaps, amounts, items, a survival curve.",
+        "A search tries extra candidate inputs; plugins add the organisation's own knowledge and data.",
+        "Nothing recorded after the prediction date is used."]),
+    ("Test gate", "Beat the rule", [
+        "A fifth of the entities are held out completely.",
+        "A model must beat the rule in use, with the gain clear at 90% (stricter when several windows are tried: 96.7% for three).",
+        "It must not be clearly worse for any segment, such as entities with a single record.",
+        "Otherwise the rule stays, and the report says why."]),
+    ("Answer and act", "Score and reason", [
+        "Each answer comes with its contributing factors and the test that let it through.",
+        "Actions go out with a held-back group, so their effect can be measured.",
+        "The measured result decides what is tried next."]),
+]
+
+HOW_KINDS = [
+    ("Descriptive", "What happened, and when?",
+     "Busy and quiet hours, groups (new, regular, slipping, lost), items bought together, trends.", "summary · timing · affinity · trends · narrate"),
+    ("Inferential", "Is it real? Did the action cause it?",
+     "Patterns tested with false-discovery control, held-back groups, uplift, matched cohorts and the sample size needed.",
+     "patterns · experiments · uplift · causal · design"),
+    ("Predictive", "What will happen, and to whom?",
+     "Will an event happen within N days, the next amount, who would like a theme. Used only when it beats the rule.",
+     "tasks · survival · value · churn · affinity.theme"),
+    ("Decisive", "What should be done now?",
+     "Ranked actions under a budget, offers and flags. Only measured, clearly helpful actions are allowed through.",
+     "plan · guard · actions · offers · rules"),
+]
+
+HOW_PLUGINS = [
+    ("Feature plugins", "Knowledge and outside data", [
+        "Inputs the engine cannot know: skipped maintenance, lab results, credit scores, weather, holidays, port delays.",
+        "A plugin sees only what was known before each prediction date, so it cannot leak the future.",
+        "Kept only if results improve on held-out entities."], "@plugins.feature(pack)"),
+    ("Rule plugins", "Checks that raise flags", [
+        "Repeats, overdue, over a limit, too short, configured with parameters.",
+        "A claim filed twice, a payment overdue, a dose over a limit, a delivery window too short."], "@plugins.rule(pack) · vertiq.rules"),
+    ("Your own model", "Anything with fit and predict", [
+        "Any learner, including one the organisation already runs.",
+        "It goes through the same gate as Vertiq's own models: held out, against the rule.",
+        "Optional: contributing factors per score and per-group corrections."], "plugins.register_learner(name, cls)"),
+    ("Your rule as the bar", "The baseline to beat", [
+        "The rule in use today, passed in as a function, is the baseline every model must beat.",
+        "\"Call anyone 30 days past due\", \"remind patients two days before\"."], "predict_event(..., baseline=fn)"),
+    ("Sector packs", "Windows, words, currency", [
+        "A sector's time windows, terminology and currency under one name.",
+        "Plugins registered under the pack are picked up with pack=...; the engine itself has no sector code."], "verticals.register(Vertical(...))"),
+    ("Language models", "At the edges only", [
+        "Reading messy exports into the right columns (Vertiq LM, runs locally).",
+        "Reading the web for tactics: each must cite its source and stays an idea until a held-back group shows it worked.",
+        "Drafting text only from facts Vertiq has checked."], "mapping · research · context.facts"),
+]
+
+HOW_SECTORS = {   # entity, events, plugin ideas; results come from benchmarks/results/sectors.json
+    "Retail": ("customer", "invoices", "promotions calendar, stock-outs, store events"),
+    "Food safety": ("establishment", "inspections", "complaints, licence changes, neighbourhood"),
+    "Animal services": ("animal", "shelter intakes", "season, location, intake type"),
+    "Manufacturing": ("machine", "errors and failures", "skipped maintenance, sensor readings, machine age"),
+    "Transport": ("place", "collisions", "road works, traffic counts, weather"),
+}
+HOW_UNTESTED = [
+    ("Hospitality", "guest", "bills, visits", "return within N days, busy hours, send time, items bought together", "weather, local events, festival days"),
+    ("Healthcare", "patient", "appointments, visits, claims", "missed appointment, readmission, next claim value, did a reminder work", "lab results, distance to clinic, appointment type"),
+    ("Finance and lending", "borrower or account", "payments, transactions", "payment missed within N days, next payment, did a collection call work", "bureau score, income cycle, holidays"),
+    ("Logistics and supply chain", "shipment, lane or supplier", "orders, dispatches, deliveries", "late delivery, supplier misses a date, next order size", "port delays, weather, carrier, distance"),
+]
+
+
+def fig_how() -> str:
+    xs = [10, 208, 406, 604, 802]
+    out = [f'<svg viewBox="0 0 1000 250" role="img" aria-label="How a record becomes a decision">{arrow_defs("h")}']
+    for i, (x, (title, sub, _)) in enumerate(zip(xs, HOW_STEPS)):
+        cls = "gate" if i == 3 else ("hot" if i == 4 else "box")
+        out.append(f'<g class="hw-node" data-step="{i}">{box(x, 20, 180, 84, title, [sub], cls, kicker=f"STEP {i + 1}")}</g>')
+        if i < 4:
+            out.append(f'<line x1="{x + 182}" y1="62" x2="{xs[i + 1] - 4}" y2="62" class="ln" marker-end="url(#ah)"/>')
+    out.append('<line x1="694" y1="106" x2="694" y2="146" class="ln dash" marker-end="url(#ah)"/>')
+    out.append('<line x1="892" y1="106" x2="892" y2="146" class="ln acc" marker-end="url(#bh)"/>')
+    out.append(f'<g class="hw-node" data-step="3">{box(604, 150, 180, 70, "Rule stays", ["Gain not clear"], "box dash")}</g>')
+    out.append(f'<g class="hw-node" data-step="4">{box(802, 150, 180, 70, "Act and measure", ["Held-back group"], "hot")}</g>')
+    out.append('<text x="982" y="242" class="lbl" text-anchor="end">The measured result feeds the next test</text></svg>')
+    return "".join(out)
+
+
+def _ul(items) -> str:
+    return "<ul>" + "".join(f"<li>{E(t)}</li>" for t in items) + "</ul>"
+
+
+def how_it_works_html() -> str:
+    lm = REAL["summary"]["v2-pref"]["roles_correct"] * 100
+    tabs = "".join(f'<button type="button" class="hw-tab" role="tab" data-group="step" data-i="{i}" aria-selected="{str(i == 0).lower()}">'
+                   f'{i + 1}. {E(t)}</button>' for i, (t, _, _) in enumerate(HOW_STEPS))
+    panels = []
+    for i, (t, _, items) in enumerate(HOW_STEPS):
+        if i == 1:
+            items = items + [f"On the held-out real exports, Vertiq LM gets {lm:.0f}% of column roles right."]
+        panels.append(f'<div class="hw-panel" role="tabpanel" data-group="step" data-i="{i}"><h3>{i + 1}. {E(t)}</h3>{_ul(items)}</div>')
+    kinds = "".join(f'<div class="card{" hw-dec" if k == "Decisive" else ""}"><div class="kicker">{E(k)}</div><h3>{E(q)}</h3><p>{E(d)}</p>'
+                    f'<p class="api">{E(m)}</p></div>' for k, q, d, m in HOW_KINDS)
+    ptabs = "".join(f'<button type="button" class="hw-tab hw-pl" role="tab" data-group="plug" data-i="{i}" aria-selected="{str(i == 0).lower()}">'
+                    f'<b>{E(t)}</b><span>{E(sub)}</span></button>' for i, (t, sub, _, _) in enumerate(HOW_PLUGINS))
+    ppanels = "".join(f'<div class="hw-panel" role="tabpanel" data-group="plug" data-i="{i}"><h3>{E(t)}</h3>{_ul(items)}'
+                      f'<p class="api">{E(api)}</p></div>' for i, (t, _, items, api) in enumerate(HOW_PLUGINS))
+    plug_gain = (f"In the equipment-failure benchmark (synthetic data), one maintenance plugin moved the model from AUC "
+                 f"{mean('machines', 'generic_auc')} to {mean('machines', 'plugin_auc')}, against {mean('machines', 'baseline_auc')} for the rule.")
+
+    def dot(state):
+        lab = {"y": "Beat the rule", "h": "Tested, rule kept", "o": "Not tested on public data yet"}[state]
+        return f'<span class="hw-dot {state}" role="img" aria-label="{lab}"></span>'
+    rows, spanels, n = [], [], 0
+    for x in SECT["sectors"]:
+        ev = [p for p in x["predictions"] if p["task"] == "event" and p["model"] is not None]
+        va = [p for p in x["predictions"] if p["task"] == "value" and p["model"] is not None]
+        st = lambda ps: "o" if not ps else ("y" if any(p["status"] == "trained" for p in ps) else "h")  # noqa: E731
+        ent, evs, ideas = HOW_SECTORS.get(x["title"], ("entity", x["dataset"], ""))
+        res = next(r[4] for r in sector_rows() if r[0] == x["title"])
+        rows.append((x["title"], st(ev), st(va)))
+        spanels.append((x["title"], [f"Entity: {ent}. Events: {evs}. Public data: {x['dataset']}, {x['records']:,} records.",
+                                     f"Question: {x['question']}", res + ".", f"Plugin ideas: {ideas}."]))
+    for name, ent, evs, q, ideas in HOW_UNTESTED:
+        rows.append((name, "o", "o"))
+        spanels.append((name, [f"Entity: {ent}. Events: {evs}.", f"Questions of the same shape: {q}.",
+                               "Not tested on public data yet.", f"Plugin ideas: {ideas}."]))
+    trs = "".join(f'<tr class="hw-row" role="tab" tabindex="0" data-group="sect" data-i="{i}" aria-selected="{str(i == 0).lower()}">'
+                  f'<td>{E(nm)}</td><td class="c">{dot(a)}</td><td class="c">{dot(b)}</td></tr>' for i, (nm, a, b) in enumerate(rows))
+    sp = "".join(f'<div class="hw-panel" role="tabpanel" data-group="sect" data-i="{i}"><h3>{E(nm)}</h3>{_ul(items)}</div>'
+                 for i, (nm, items) in enumerate(spanels))
+    return f"""
+<section id="how-it-works"><div class="section-head"><div class="kicker">How it works</div><h2>From a record to a decision</h2>
+<p>Select a step, a plugin or a sector to see the detail.</p></div>
+<figure class="scroll hw-flow">{fig_how()}</figure>
+<div class="hw-steps" role="tablist" aria-label="Steps">{tabs}</div>{"".join(panels)}</section>
+<section><div class="section-head"><div class="kicker">Four kinds of answer</div><h2>Descriptive, inferential, predictive, decisive</h2></div>
+<div class="grid hw-kinds">{kinds}</div></section>
+<section><div class="section-head"><div class="kicker">Plugins</div><h2>What plugs in from outside</h2>
+<p>The engine stays general; what an organisation knows about its own sector plugs in without changing Vertiq's code. Every plugin passes the same gate. {E(plug_gain)}</p></div>
+<div class="hw-plugins" role="tablist" aria-label="Plugin types">{ptabs}</div>{ppanels}</section>
+<section><div class="section-head"><div class="kicker">Sectors</div><h2>What has been tested</h2>
+<p>One data shape covers every sector. Results below are from public data (<a href="benchmarks.html">sector benchmark</a>); the other sectors fit the same shape and have not been tested yet.</p></div>
+<div class="two"><div class="tbl"><table class="hw-sect"><thead><tr><th>Sector</th><th class="c">Will it happen</th><th class="c">Next amount</th></tr></thead><tbody>{trs}</tbody></table>
+<p class="note-s hw-legend">{dot("y")} beat the rule &nbsp; {dot("h")} tested, rule kept &nbsp; {dot("o")} same shape, not tested yet</p></div>
+<div>{sp}</div></div></section>
+<script>
+(function () {{
+  function pick(group, i) {{
+    document.querySelectorAll('[role="tab"][data-group="' + group + '"]').forEach(function (t) {{ t.setAttribute('aria-selected', t.dataset.i === String(i)); }});
+    document.querySelectorAll('[role="tabpanel"][data-group="' + group + '"]').forEach(function (p) {{ p.hidden = p.dataset.i !== String(i); }});
+  }}
+  ['step', 'plug', 'sect'].forEach(function (g) {{ pick(g, 0); }});
+  document.querySelectorAll('[role="tab"][data-group]').forEach(function (t) {{
+    t.addEventListener('click', function () {{ pick(t.dataset.group, t.dataset.i); }});
+    t.addEventListener('keydown', function (e) {{ if (e.key === 'Enter' || e.key === ' ') {{ e.preventDefault(); pick(t.dataset.group, t.dataset.i); }} }});
+  }});
+  document.querySelectorAll('.hw-node').forEach(function (n) {{ n.addEventListener('click', function () {{ pick('step', n.dataset.step); }}); }});
+}})();
+</script>"""
+
+
+def fit_html() -> str:
+    """Where Vertiq fits next to AI agents: what is different, what is not new, what is not yet shown."""
+    lm = REAL["summary"]["v2-pref"]["roles_correct"] * 100
+    kept = [x["title"] for x in SECT["sectors"]
+            if any(p["task"] == "event" and p["model"] is not None and p["status"] != "trained" for p in x["predictions"])]
+    held = [x["title"] for x in SECT["sectors"]
+            if not any(p["task"] == "event" and p["status"] == "trained" for p in x["predictions"])]
+    cards = [
+        ("It can say no", [
+            "Every model is tested on entities it never saw, against the rule already in use, and is used only when it clearly wins.",
+            f"Otherwise the rule stays and the report says why. In the public sector benchmark the rule was kept for some windows in "
+            f"{len(kept)} of {len(SECT['sectors'])} sectors, and for every window in {', '.join(held).lower()}."]),
+        ("Language models at the edges", [
+            f"A small local model reads messy exports into the right columns ({lm:.0f}% of column roles right on held-out real exports), and validation checks every mapping.",
+            "Numbers come from transparent models. A rewrite that adds a number is rejected, and a tactic found on the web stays an idea until a held-back group shows it worked."]),
+        ("One engine for every sector", [
+            "One data shape (entity, time, event, optional amount) covers customers, patients, accounts, shipments and machines.",
+            "Sector knowledge arrives as plugins, not as sector code inside the engine."]),
+        ("A library, not a service", [
+            "No third-party dependencies and no network or file access; it runs inside the host application, next to the data.",
+            "No per-prediction model cost, and data does not leave the organisation's machines."]),
+        ("It measures the action", [
+            "Actions go out with a held-back group, and the measured result decides what is tried next.",
+            "A recommendation is not treated as a result."]),
+    ]
+    grid = "".join(f'<div class="card"><h3>{E(t)}</h3>' + "".join(f"<p>{E(x)}</p>" for x in ps) + "</div>" for t, ps in cards)
+    return f"""
+<section id="where-it-fits"><div class="section-head"><div class="kicker">Where Vertiq fits</div><h2>Next to AI agents</h2>
+<p>Agents decide what to do. Vertiq decides whether the prediction behind an action is better than the rule in use today,
+and measures whether the action worked. An agent can call it for a ranked list that has passed the gate and for facts that have been checked.</p></div>
+<div class="grid">{grid}</div>
+<div class="two">
+  <div class="note"><b>Not new.</b> The methods are established: held-out evaluation, regularised regression, gradient-boosted trees,
+  survival curves, controlled experiments and false-discovery control. Testing a challenger against the model in use is standard
+  practice in credit risk. What Vertiq adds is the combination: automatic, general across sectors, small enough to embed, and
+  explicit when the rule should stay.</div>
+  <div class="note"><b>Not yet shown.</b> No live action has yet been measured against a held-back group in production. No real-data
+  pilot has run in healthcare, finance or logistics. There is no hosted service or dashboard. See <a href="scope.html">scope and roadmap</a>.</div>
+</div></section>
+"""
+
+
 def build_architecture():
     mods = [("mapping", "Maps a source table to the data contract; repair() validates column names, value types and the date format"),
             ("contract", "Entity, Event, Action and Dataset: the common structure that every task reads"),
@@ -722,6 +932,8 @@ engine runs inside the host application rather than as a separate service: the h
 calls Vertiq and stores the resulting models, which are plain dictionaries. The engine does not import web frameworks, ORMs or HTTP
 clients; <code>tests/test_boundary.py</code> enforces this.</p></section>
 <section>{fig_system()}</section>
+{how_it_works_html()}
+{fit_html()}
 <section><h2>Design principles</h2>{principles_html()}</section>
 <section class="note"><b>Methods.</b> {E(METHODS)}</section>
 <section><h2>Modules</h2><div class="tbl"><table><thead><tr><th>Module</th><th>Responsibility</th></tr></thead><tbody>{rows}</tbody></table></div></section>

@@ -132,3 +132,32 @@ footer div { max-width: 1120px; margin: 0 auto; padding-inline: 20px; padding-bl
 .principle ul { display: grid; gap: 8px; color: var(--muted); }
 .principle li b { color: var(--ink); }
 section[id] { scroll-margin-top: 84px; }
+/* How it works (architecture page): steps, plugins and sectors you can select */
+.hw-flow .hw-node { cursor: pointer; }
+.hw-flow .hw-node:hover rect { stroke: var(--olive); }
+.hw-steps { display: grid; gap: 8px; grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.hw-plugins { display: grid; gap: 8px; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
+.hw-tab { font: 600 12px/1.3 var(--body); letter-spacing: .1em; text-transform: uppercase; padding: 11px 8px; border: 1px solid var(--line); border-radius: 4px; background: var(--panel); color: var(--muted); cursor: pointer; text-align: center; }
+.hw-tab:hover { color: var(--head); border-color: var(--olive-2); }
+.hw-tab[aria-selected="true"] { background: var(--olive); border-color: var(--olive); color: #fff; }
+.hw-tab:focus-visible, .hw-row:focus-visible { outline: 2px solid var(--olive); outline-offset: 2px; }
+.hw-pl { text-align: left; letter-spacing: 0; text-transform: none; padding: 12px 14px; }
+.hw-pl b { display: block; font: 600 15px/1.3 var(--body); color: var(--ink); }
+.hw-pl span { display: block; font-size: 13px; color: var(--muted); margin-top: 2px; }
+.hw-pl[aria-selected="true"] b, .hw-pl[aria-selected="true"] span { color: #fff; }
+.hw-panel { background: var(--panel); border: 1px solid var(--line); border-left: 3px solid var(--olive-2); border-radius: 0 6px 6px 0; padding: 16px 20px; max-width: 82ch; }
+.hw-panel ul { margin: 8px 0 0; color: var(--muted); }
+.hw-panel .api { margin: 10px 0 0; font: 13px var(--mono); color: var(--olive-2); }
+.hw-kinds .hw-dec { background: var(--accent-soft); border-color: var(--olive-2); }
+.hw-sect td, .hw-sect th { padding: 10px 14px; }
+.hw-sect .c { text-align: center; }
+.hw-row { cursor: pointer; }
+.hw-row:hover td { background: #fafbf7; }
+.hw-row[aria-selected="true"] td { background: var(--accent-soft); }
+.hw-dot { display: inline-block; width: 12px; height: 12px; border-radius: 50%; vertical-align: -1px; }
+.hw-dot.y { background: var(--olive); }
+.hw-dot.h { border: 1.5px solid var(--olive); background: linear-gradient(90deg, var(--olive) 50%, transparent 50%); }
+.hw-dot.o { border: 1.5px solid var(--sage); }
+.hw-legend { margin-top: 10px; }
+svg .box.dash { stroke-dasharray: 6 4; }
+@media (max-width: 560px) { .hw-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
